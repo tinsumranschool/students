@@ -74,6 +74,7 @@
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-sm btn-sec" onclick="App.toggleMode()">สลับโหมดทดสอบ/ออนไลน์</button>
+      <span id="gsiBtnWrap" style="display:none;"></span>
       <select id="roleSwitch" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="App.switchMockRole(this.value)">
         <option value="admin">บทบาท: ผู้ดูแล (admin)</option>
         <option value="teacher">บทบาท: ครู (เฉพาะชั้น ป.1)</option>
@@ -231,6 +232,7 @@
         <div style="grid-column:1/-1;"><label>วันหยุดพิเศษ (คั่นด้วยจุลภาค yyyy-MM-dd)</label><input type="text" id="cfgHolidays" value="2026-06-03,2026-07-28,2026-08-12"></div>
         <div style="grid-column:1/-1;"><label>รายชื่อชั้นเรียน (ตั้งค่าเพิ่ม/ลดได้ คั่นด้วยจุลภาค)</label><input type="text" id="cfgClasses" value="อ.1,อ.2,อ.3,ป.1,ป.2,ป.3,ป.4,ป.5,ป.6"></div>
         <div style="grid-column:1/-1;"><label>Google Apps Script Web App URL (สำหรับโหมดออนไลน์)</label><input type="url" id="cfgApiUrl" value="https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec"></div>
+        <div style="grid-column:1/-1;"><label>Google OAuth Client ID (สำหรับเข้าสู่ระบบด้วย Google)</label><input type="text" id="cfgClientId" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com"></div>
       </div>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="App.saveConfig()">บันทึกการตั้งค่าเทอม</button>
@@ -830,6 +832,84 @@
       State.mockMode = !State.mockMode;
       $('modeChip').textContent = State.mockMode ? 'โหมดทดสอบ (Mock Data)' : 'โหมดออนไลน์ (Google Sheets)';
       $('modeChip').className = 'chip ' + (State.mockMode ? 'ok' : 'warn');
+      $('roleSwitch').style.display = State.mockMode ? 'inline-block' : 'none';
+      $('gsiBtnWrap').style.display = State.mockMode ? 'none' : 'inline-block';
+      if (!State.mockMode) {
+        if (!State.token) {
+          this.initGoogleSignIn();
+          showMsg('attMsg', 'อยู่ในโหมดออนไลน์แล้ว: กรุณากดปุ่ม Sign in with Google ด้านบน (หรือตั้งค่า Google Client ID ในแท็บ 7)', 'warn');
+        } else {
+          this.loadOnlineData();
+        }
+      } else {
+        this.loadAttendance();
+      }
+    },
+
+    initGoogleSignIn() {
+      const clientId = ($('cfgClientId') && $('cfgClientId').value.trim()) || localStorage.getItem('ATT_GOOGLE_CLIENT_ID') || '';
+      if (!clientId) {
+        $('gsiBtnWrap').innerHTML = '<button class="btn btn-sm btn-warn" onclick="App.showTab(\'cfg\')">ตั้งค่า Google Client ID ก่อน</button>';
+        return;
+      }
+      const renderBtn = () => {
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (resp) => {
+            try {
+              const res = await apiCall('googleLogin', { idToken: resp.credential });
+              State.token = res.token;
+              State.user = res.user;
+              $('userChip').textContent = `${res.user.name} (${res.user.role})`;
+              $('gsiBtnWrap').innerHTML = '<span class="chip ok">ล็อกอินแล้ว</span>';
+              await this.loadOnlineData();
+              showMsg('attMsg', 'เข้าสู่ระบบสำเร็จ: ' + res.user.email, 'ok');
+            } catch (e) {
+              showMsg('attMsg', 'เข้าสู่ระบบไม่สำเร็จ: ' + e.message, 'err');
+            }
+          }
+        });
+        $('gsiBtnWrap').innerHTML = '';
+        window.google.accounts.id.renderButton($('gsiBtnWrap'), { theme: 'outline', size: 'small' });
+      };
+      if (!window.google || !window.google.accounts) {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        sc.onload = renderBtn;
+        document.head.appendChild(sc);
+      } else {
+        renderBtn();
+      }
+    },
+
+    async loadOnlineData() {
+      try {
+        const [cfgRes, stRes] = await Promise.all([apiCall('getTermConfig'), apiCall('getStudents')]);
+        if (cfgRes.config) {
+          if (Array.isArray(cfgRes.config.classes) && cfgRes.config.classes.length) {
+            State.classes = cfgRes.config.classes;
+            this.syncClassSelects();
+          }
+          if (cfgRes.config.academicYear) $('cfgYear').value = cfgRes.config.academicYear;
+          if (cfgRes.config.term) $('cfgTerm').value = cfgRes.config.term;
+          if (cfgRes.config.startDate) $('cfgStart').value = cfgRes.config.startDate;
+          if (cfgRes.config.endDate) $('cfgEnd').value = cfgRes.config.endDate;
+        }
+        if (Array.isArray(stRes.students)) {
+          State.students = stRes.students;
+          State.revision = stRes.revision || State.revision;
+          $('revChip').textContent = 'Sync Rev: ' + State.revision;
+        }
+        await this.loadAttendance();
+        this.renderStudents();
+        this.renderDashboard();
+        this.renderHistory();
+        this.renderPP5();
+      } catch (e) {
+        showMsg('attMsg', 'โหลดข้อมูลออนไลน์ไม่สำเร็จ: ' + e.message, 'err');
+      }
     },
 
     switchMockRole(role) {
@@ -1288,13 +1368,34 @@
     },
 
     // --- 7. Settings ---
-    saveConfig() {
+    async saveConfig() {
       const classes = ($('cfgClasses').value || '').split(',').map(s => s.trim()).filter(Boolean);
       if (classes.length) {
         State.classes = classes;
         this.syncClassSelects();
       }
       State.apiUrl = ($('cfgApiUrl').value || '').trim();
+      const cid = ($('cfgClientId') ? $('cfgClientId').value : '').trim();
+      if (cid) localStorage.setItem('ATT_GOOGLE_CLIENT_ID', cid);
+
+      if (!State.mockMode && State.token) {
+        try {
+          await apiCall('saveTermConfig', {
+            config: {
+              academicYear: $('cfgYear').value,
+              term: $('cfgTerm').value,
+              startDate: $('cfgStart').value,
+              endDate: $('cfgEnd').value,
+              holidays: ($('cfgHolidays').value || '').split(',').map(s => s.trim()).filter(Boolean),
+              classes: State.classes
+            }
+          });
+          showMsg('cfgMsg', 'บันทึกการตั้งค่าเทอมลง Google Sheet เรียบร้อยแล้ว!', 'ok');
+          return;
+        } catch (err) {
+          return showMsg('cfgMsg', 'บันทึกไม่สำเร็จ: ' + err.message, 'err');
+        }
+      }
       showMsg('cfgMsg', 'บันทึกการตั้งค่าเรียบร้อยแล้ว (รองรับชั้น: ' + State.classes.join(', ') + ')', 'ok');
     },
 
@@ -1314,12 +1415,29 @@
       }
     },
 
-    ensureMonthTab() {
+    async ensureMonthTab() {
+      if (!State.mockMode && State.token) {
+        try {
+          const ym = ($('attDate').value || '').slice(0, 7);
+          const res = await apiCall('ensureMonthTab', { yearMonth: ym });
+          return showMsg('cfgMsg', res.created ? ('สร้างแท็บเดือน ' + res.tabName + ' สำเร็จ') : ('แท็บเดือน ' + (res.tabName || '') + ' มีอยู่แล้ว (ไม่สร้างซ้ำ)'), 'ok');
+        } catch (e) {
+          return showMsg('cfgMsg', e.message, 'err');
+        }
+      }
       showMsg('cfgMsg', 'ตรวจสอบ/สร้างแท็บเดือนปัจจุบันเรียบร้อย (Idempotent ไม่สร้างซ้ำ)', 'ok');
     },
 
-    closeTerm() {
+    async closeTerm() {
       if (!confirm('ยืนยันปิดเทอม? ระบบจะเก็บไฟล์เทอมนี้เข้าโฟลเดอร์ Drive และสร้างไฟล์เทอมใหม่พร้อมยกรายชื่อนักเรียน')) return;
+      if (!State.mockMode && State.token) {
+        try {
+          const res = await apiCall('closeTerm', { nextAcademicYear: $('cfgYear').value, nextTerm: $('cfgTerm').value === '1' ? '2' : '1' });
+          return showMsg('cfgMsg', res.message || 'ปิดเทอมสำเร็จ', 'ok');
+        } catch (e) {
+          return showMsg('cfgMsg', e.message, 'err');
+        }
+      }
       showMsg('cfgMsg', 'ปิดเทอมสำเร็จ (ในโหมดทดสอบจำลองการย้ายไฟล์เข้า Drive และยกรายชื่อนักเรียน ' + State.students.length + ' คน)', 'ok');
     }
   };
