@@ -232,7 +232,7 @@
         <div style="grid-column:1/-1;"><label>วันหยุดพิเศษ (คั่นด้วยจุลภาค yyyy-MM-dd)</label><input type="text" id="cfgHolidays" value="2026-06-03,2026-07-28,2026-08-12"></div>
         <div style="grid-column:1/-1;"><label>รายชื่อชั้นเรียน (ตั้งค่าเพิ่ม/ลดได้ คั่นด้วยจุลภาค)</label><input type="text" id="cfgClasses" value="อ.1,อ.2,อ.3,ป.1,ป.2,ป.3,ป.4,ป.5,ป.6"></div>
         <div style="grid-column:1/-1;"><label>Google Apps Script Web App URL (สำหรับโหมดออนไลน์)</label><input type="url" id="cfgApiUrl" value="https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec"></div>
-        <div style="grid-column:1/-1;"><label>Google OAuth Client ID (สำหรับเข้าสู่ระบบด้วย Google)</label><input type="text" id="cfgClientId" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com"></div>
+        <div style="grid-column:1/-1;"><label>Google OAuth Client ID (สำหรับเข้าสู่ระบบด้วย Google)</label><input type="text" id="cfgClientId" value="88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com"></div>
       </div>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="App.saveConfig()">บันทึกการตั้งค่าเทอม</button>
@@ -663,6 +663,7 @@
 
   const DEFAULT_APP_CONFIG = {
     API_URL: 'https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec',
+    GOOGLE_CLIENT_ID: '88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com',
     CLASSES: ['อ.1', 'อ.2', 'อ.3', 'ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'],
     MONTH_TABS: [
       { key: 'พค', label: 'พฤษภาคม (พ.ค.)', m: '05' },
@@ -847,7 +848,7 @@
     },
 
     initGoogleSignIn() {
-      const clientId = ($('cfgClientId') && $('cfgClientId').value.trim()) || localStorage.getItem('ATT_GOOGLE_CLIENT_ID') || '';
+      const clientId = ($('cfgClientId') && $('cfgClientId').value.trim()) || localStorage.getItem('ATT_GOOGLE_CLIENT_ID') || DEFAULT_APP_CONFIG.GOOGLE_CLIENT_ID;
       if (!clientId) {
         $('gsiBtnWrap').innerHTML = '<button class="btn btn-sm btn-warn" onclick="App.showTab(\'cfg\')">ตั้งค่า Google Client ID ก่อน</button>';
         return;
