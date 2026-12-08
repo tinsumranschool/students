@@ -300,10 +300,11 @@ async function loadHist(){
 const cnt=r=>{const c={ม:0,ส:0,ข:0,ล:0};r.v.forEach(x=>{if(c[x]!==undefined)c[x]++});return c};
 const rate=c=>{const t=c['ม']+c['ส']+c['ข']+c['ล'];return t?((c['ม']+c['ส'])/t*100).toFixed(1):'-'};
 function drawHist(){
-  const m=S.month,f=$('#hC').value,R=m.rows.filter(r=>!f||r.cls===f);
+  const m=S.month,f=$('#hC').value,R=m.rows.filter(r=>!f||r.cls===f),cn={},no={};
+  m.rows.forEach(r=>{no[r.id]=cn[r.cls]=(cn[r.cls]||0)+1});
   if(!m.days.length){$('#hT').innerHTML='<tr><td class="empty">ไม่มีข้อมูลเดือนนี้</td></tr>';return}
   $('#hT').innerHTML='<thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>ชั้น</th>'+m.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+'<th>มา</th><th>สาย</th><th>ขาด</th><th>ลา</th><th>%</th></tr></thead><tbody>'+
-   R.map(r=>{const c=cnt(r);return `<tr><td>${esc(r.id)}</td><td class="l">${esc(r.name)}</td><td>${esc(r.cls)}</td>${r.v.map(x=>`<td class="c c-${x}">${x}</td>`).join('')}<td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')+'</tbody>';
+   R.map(r=>{const c=cnt(r);return `<tr><td>${no[r.id]}</td><td class="l">${esc(r.name)}</td><td>${esc(r.cls)}</td>${r.v.map(x=>`<td class="c c-${x}">${x}</td>`).join('')}<td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')+'</tbody>';
 }
 
 /* ---------- รายชื่อนักเรียน ---------- */
@@ -312,10 +313,12 @@ async function loadStudents(){const r=await api('students',{year:$('#sY').value|
 const isCur=()=>!$('#sY').value||+$('#sY').value===S.boot.currentYear;
 function renderStudents(){
   if(!S.stu)return;const q=$('#sQ').value.trim(),g={};
-  S.stu.rows.forEach(r=>{const nm=r[1]+r[2]+' '+r[3];if(q&&!nm.includes(q))return;(g[r[4].trim()||'ไม่ระบุชั้น']??=[]).push({r,nm})});
+  const all={};
+  S.stu.rows.slice().sort((a,b)=>(+a[0]||0)-(+b[0]||0)).forEach(r=>{const k=r[4].trim()||'ไม่ระบุชั้น';(all[k]??=[]).push(r)});
+  Object.keys(all).forEach(k=>all[k].forEach((r,i)=>{const nm=r[1]+r[2]+' '+r[3];if(q&&!nm.includes(q))return;(g[k]??=[]).push({r,nm,no:i+1})}));
   const ks=Object.keys(g).sort(clsCmp);
   $('#btnAdd').style.display=isCur()?'':'none';
-  $('#sList').innerHTML=ks.map(k=>`<div class="panel"><div class="sec">${esc(k)} (${g[k].length} คน)</div><div class="tw"><table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>ชื่อเล่น</th><th class="l">ผู้ปกครอง</th><th>เบอร์โทร</th></tr></thead><tbody>${g[k].map(o=>`<tr class="clk" data-id="${esc(o.r[0])}"><td>${esc(o.r[0])}</td><td class="l">${esc(o.nm)}</td><td>${esc(o.r[5])}</td><td class="l">${esc(o.r[18]||o.r[14]||o.r[16])}</td><td>${esc(o.r[21])}</td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<div class="panel"><div class="empty">ยังไม่มีนักเรียน – วางข้อมูลในชีท "ข้อมูลนักเรียน" หรือกดเพิ่มนักเรียน</div></div>';
+  $('#sList').innerHTML=ks.map(k=>`<div class="panel"><div class="sec">${esc(k)} (${g[k].length} คน)</div><div class="tw"><table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>ชื่อเล่น</th></tr></thead><tbody>${g[k].map(o=>`<tr class="clk" data-id="${esc(o.r[0])}"><td>${o.no}</td><td class="l">${esc(o.nm)}</td><td>${esc(o.r[5])}</td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<div class="panel"><div class="empty">ยังไม่มีนักเรียน – วางข้อมูลในชีท "ข้อมูลนักเรียน" หรือกดเพิ่มนักเรียน</div></div>';
 }
 $('#sList').onclick=e=>{const t=e.target.closest('tr.clk');if(t)openStu(t.dataset.id)};
 $('#btnAdd').onclick=()=>openStu(null);
@@ -323,7 +326,7 @@ const GROUPS=[['ข้อมูลนักเรียน',[1,2,3,4,5,6,7,8,9,1
 function openStu(id){
   S.editId=id;const row=id?S.stu.rows.find(r=>String(r[0])===String(id)):Array(30).fill(''),H=S.stu.head;
   const cls=[...new Set(S.stu.rows.map(r=>r[4].trim()))].sort(clsCmp);
-  $('#stuTitle').textContent=id?'แก้ไขข้อมูลนักเรียน ที่ '+id:'เพิ่มนักเรียนใหม่';
+  $('#stuTitle').textContent=id?'แก้ไขข้อมูล: '+(row[1]+row[2]+' '+row[3]):'เพิ่มนักเรียนใหม่';
   $('#stuForm').innerHTML=`<datalist id="dl">${cls.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+GROUPS.map(g=>`<div class="fh">${g[0]}</div><div class="fg">${g[1].map(i=>`<label>${esc(H[i])}${i===4?' (เช่น ป.5/1)':''}<input data-i="${i}" value="${esc(row[i])}" ${i===4?'list="dl"':''}></label>`).join('')}</div>`).join('');
   S.editRow=row;show('#mStu');
 }
@@ -349,7 +352,7 @@ function drawRep(){
   const days=m.days.filter((d,i)=>m.rows.some(r=>r.v[i])).length,sc=$('#rS').value;
   const head=t=>`<div style="text-align:center"><h2 style="margin:0">${esc(S.boot.config.school)}</h2><div>${esc(S.boot.config.agency)}</div><h3 style="margin:6px 0">${t}</h3><div>${title} (บันทึกแล้ว ${days} วันเรียน)</div></div><br>`;
   const byCls={};m.rows.forEach(r=>(byCls[r.cls]??=[]).push(r));
-  const clsTable=k=>`<table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${byCls[k].map(r=>{const c=cnt(r);return `<tr><td>${esc(r.id)}</td><td class="l">${esc(r.name)}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}</tbody></table>`;
+  const clsTable=k=>`<table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${byCls[k].map((r,i)=>{const c=cnt(r);return `<tr><td>${i+1}</td><td class="l">${esc(r.name)}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}</tbody></table>`;
   let h='';
   if(sc==='*'){
     const T={n:0,ม:0,ส:0,ข:0,ล:0};
