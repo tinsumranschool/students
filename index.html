@@ -2,1451 +2,333 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบบันทึกการมาเรียน &amp; ปพ.5 / ปพ.6 (อนุบาล–ป.6)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบบันทึกการมาเรียน</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-  :root {
-    --primary: #1e3a8a; --accent: #2563eb; --bg: #f1f5f9; --card: #ffffff;
-    --border: #cbd5e1; --text: #0f172a; --muted: #64748b;
-    --ok: #059669; --warn: #d97706; --err: #dc2626;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font-family: 'Sarabun', 'Noto Sans Thai', sans-serif; line-height: 1.5; }
-  .wrap { max-width: 1120px; margin: 0 auto; }
-  .head { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 16px 20px; border-radius: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .head h1 { margin: 0; font-size: 20px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .chip { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
-  .chip.ok { background: rgba(16,185,129,.3); border-color: #6ee7b7; }
-  .chip.warn { background: rgba(245,158,11,.35); border-color: #fcd34d; }
-  .nav { display: flex; gap: 6px; flex-wrap: wrap; background: #fff; padding: 6px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 14px; position: sticky; top: 8px; z-index: 50; }
-  .nav-btn { flex: 1 1 auto; padding: 8px 12px; border: none; border-radius: 8px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: #475569; cursor: pointer; white-space: nowrap; }
-  .nav-btn.active { background: var(--primary); color: #fff; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .card { background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
-  .card h2 { margin: 0 0 12px; font-size: 16.5px; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
-  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; color: #334155; }
-  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; background: #fff; }
-  .btn { padding: 9px 14px; border: none; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-ok { background: var(--ok); color: #fff; }
-  .btn-warn { background: var(--warn); color: #fff; }
-  .btn-err { background: var(--err); color: #fff; }
-  .btn-sec { background: #475569; color: #fff; }
-  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
-  .msg { display: none; padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 14px; }
-  .msg.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
-  .msg.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
-  .msg.warn { display: block; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
-  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
-  th { background: #f8fafc; font-weight: 700; }
-  .c { text-align: center; } .r { text-align: right; }
-  .att-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; background: #fff; flex-wrap: wrap; }
-  .att-btns { display: flex; gap: 6px; }
-  .st-btn { min-width: 44px; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font: inherit; font-weight: 700; cursor: pointer; }
-  .st-btn.active-present { background: #059669; color: #fff; border-color: #059669; }
-  .st-btn.active-leave { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .st-btn.active-absent { background: #dc2626; color: #fff; border-color: #dc2626; }
-  .st-btn.active-sick { background: #d97706; color: #fff; border-color: #d97706; }
-  .tbl-wrap { overflow-x: auto; }
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
-  .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 12px; max-width: 820px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; }
-  @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } .card { border: none; } }
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:960px;padding:12px;background:#f1f5f9;color:#0f172a;font-family:Sarabun,sans-serif;line-height:1.5}
+[hidden]{display:none!important}
+header,.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
+header{background:#1e3a8a;color:#fff}
+header h1{margin:0;font-size:19px} header a{color:#fff}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button,input,select{font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+button{cursor:pointer;font-weight:600} button:disabled{opacity:.5;cursor:default}
+nav button{flex:1} .on,.main{background:#1e3a8a;color:#fff}
+input,select{width:100%} label{font-size:13px;font-weight:600;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding:8px 0}
+.marks{display:flex;gap:5px} .marks button{min-width:58px}
+.s0.sel{background:#047857;color:#fff}.s1.sel{background:#1d4ed8;color:#fff}.s2.sel{background:#b91c1c;color:#fff}.s3.sel{background:#b45309;color:#fff}
+.savebar{position:sticky;bottom:0;background:#fff;padding:10px 0;display:flex;gap:8px}.savebar button{flex:1}
+#msg{position:sticky;top:6px;z-index:5;padding:10px 12px;border-radius:8px;margin-bottom:10px;border:1px solid}
+#msg.ok{background:#ecfdf5;color:#065f46}#msg.err{background:#fef2f2;color:#991b1b}#msg.warn{background:#fffbeb;color:#92400e}
+.scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left} td.n,th.n{text-align:right}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="head no-print">
-    <div>
-      <h1>ระบบบันทึกการมาเรียน &amp; ปพ.5 / ปพ.6 (อนุบาล – ป.6)</h1>
-      <div class="chips">
-        <span id="modeChip" class="chip ok">โหมดทดสอบ (Mock Data)</span>
-        <span id="userChip" class="chip">ผู้ดูแลระบบ (admin)</span>
-        <span id="revChip" class="chip">Sync Rev: 1</span>
-      </div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-sm btn-sec" onclick="App.toggleMode()">สลับโหมดทดสอบ/ออนไลน์</button>
-      <span id="gsiBtnWrap" style="display:none;"></span>
-      <select id="roleSwitch" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="App.switchMockRole(this.value)">
-        <option value="admin">บทบาท: ผู้ดูแล (admin)</option>
-        <option value="teacher">บทบาท: ครู (เฉพาะชั้น ป.1)</option>
-        <option value="director">บทบาท: ผู้บริหาร (ดูอย่างเดียว)</option>
-      </select>
-    </div>
-  </header>
+<header>
+  <h1>ระบบบันทึกการมาเรียน</h1>
+  <div id="who">ยังไม่ได้เข้าสู่ระบบ</div>
+  <div id="fileInfo"></div>
+  <button id="logout" hidden>ออกจากระบบ</button>
+</header>
+<div id="msg" role="status" hidden></div>
+<div id="login" class="card"><p>เข้าสู่ระบบด้วยบัญชี Google ที่ได้รับสิทธิ์</p><div id="gbtn"></div></div>
 
-  <nav class="nav no-print">
-    <button class="nav-btn active" data-tab="att" onclick="App.showTab('att')">1. เช็คชื่อรายวัน</button>
-    <button class="nav-btn" data-tab="dash" onclick="App.showTab('dash')">2. แดชบอร์ด</button>
-    <button class="nav-btn" data-tab="hist" onclick="App.showTab('hist')">3. ประวัติย้อนหลัง</button>
-    <button class="nav-btn" data-tab="stud" onclick="App.showTab('stud')">4. จัดการนักเรียน</button>
-    <button class="nav-btn" data-tab="pp5" onclick="App.showTab('pp5')">5. ปพ.5 / ปพ.6</button>
-    <button class="nav-btn" data-tab="tpl" onclick="App.showTab('tpl')">6. แม่แบบ &amp; พิมพ์ PDF</button>
-    <button class="nav-btn" data-tab="cfg" onclick="App.showTab('cfg')">7. ตั้งค่าเทอม &amp; ระบบ</button>
+<main id="app" hidden>
+  <nav>
+    <button data-tab="att" class="on">เช็คชื่อ</button>
+    <button data-tab="sum">สรุป/ประวัติ</button>
+    <button data-tab="stu">นักเรียน</button>
+    <button data-tab="cfg" id="cfgTab">ตั้งค่าเทอม</button>
   </nav>
 
-  <!-- 1. เช็คชื่อรายวัน (Mobile-first) -->
-  <section id="view-att" class="view active">
-    <div class="card">
-      <h2>เช็คชื่อการมาเรียนรายวัน</h2>
-      <div class="grid">
-        <div>
-          <label>วันที่ (พ.ศ. <span id="attThaiDateLabel">-</span>)</label>
-          <input type="date" id="attDate" onchange="App.loadAttendance()">
-        </div>
-        <div>
-          <label>ระดับชั้น</label>
-          <select id="attClass" onchange="App.loadAttendance()"></select>
-        </div>
-        <div style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="btn btn-ok" style="flex:1;" onclick="App.markAllPresent()">มาทั้งหมด (/)</button>
-          <button class="btn btn-primary" style="flex:1;" onclick="App.saveAttendance()">บันทึกทั้งห้อง</button>
-        </div>
-      </div>
-      <div id="attMsg" class="msg"></div>
-      <div id="attList" style="margin-top:12px;"></div>
+  <section data-view="att" class="card">
+    <div class="grid">
+      <div><label>วันที่ <span id="thaiDate"></span></label><input type="date" id="date"></div>
+      <div><label>ชั้น</label><select id="cls"></select></div>
     </div>
+    <p id="dayNote"></p>
+    <div id="list"></div>
+    <div class="savebar"><button id="allPresent">มาทั้งหมด</button><button id="save" class="main">บันทึกลงชีต</button></div>
   </section>
 
-  <!-- 2. แดชบอร์ด -->
-  <section id="view-dash" class="view">
-    <div class="card">
-      <h2>สรุปการมาเรียนรายวัน &amp; รายชั้น</h2>
-      <div class="grid">
-        <div>
-          <label>เดือน</label>
-          <select id="dashMonth" onchange="App.renderDashboard()"></select>
-        </div>
-        <div>
-          <label>จากวันที่</label>
-          <input type="date" id="dashFrom" onchange="App.renderDashboard()">
-        </div>
-        <div>
-          <label>ถึงวันที่</label>
-          <input type="date" id="dashTo" onchange="App.renderDashboard()">
-        </div>
-      </div>
-      <div id="dashSummary" class="tbl-wrap" style="margin-top:10px;"></div>
+  <section data-view="sum" class="card" hidden>
+    <div class="grid">
+      <div><label>ภาคเรียน</label><select id="sTerm"></select></div>
+      <div><label>ชั้น</label><select id="sCls"></select></div>
+      <div><label>จากวันที่</label><input type="date" id="sFrom"></div>
+      <div><label>ถึงวันที่</label><input type="date" id="sTo"></div>
+      <button id="sLoad" class="main">แสดงสรุป</button>
     </div>
+    <div id="sOut" class="scroll"></div>
   </section>
 
-  <!-- 3. ประวัติย้อนหลัง -->
-  <section id="view-hist" class="view">
-    <div class="card">
-      <h2>ประวัติการมาเรียนย้อนหลัง (รวมเทอมที่ผ่านมา)</h2>
-      <div class="grid">
-        <div>
-          <label>ภาคเรียน / แฟ้มข้อมูล</label>
-          <select id="histTerm" onchange="App.renderHistory()">
-            <option value="current">เทอมปัจจุบัน (1/2569)</option>
-            <option value="arch_2568_2">เทอม 2/2568 (อ่านอย่างเดียวจาก Drive)</option>
-          </select>
-        </div>
-        <div>
-          <label>ชั้น</label>
-          <select id="histClass" onchange="App.renderHistory()"></select>
-        </div>
-        <div>
-          <label>ค้นหาชื่อนักเรียน</label>
-          <input type="text" id="histSearch" placeholder="พิมพ์ชื่อหรือนามสกุล..." oninput="App.renderHistory()">
-        </div>
-      </div>
-      <div id="histTable" class="tbl-wrap" style="margin-top:10px;"></div>
+  <section data-view="stu" class="card" hidden>
+    <div class="grid">
+      <div><label>ชั้น</label><select id="uCls"></select></div>
+      <button id="addStu" class="main">+ เพิ่มนักเรียน</button>
     </div>
+    <form id="stuForm" hidden>
+      <h3>ข้อมูลนักเรียน</h3>
+      <div class="grid" id="stuFields"></div>
+      <p><button class="main" type="submit">บันทึกนักเรียน</button> <button type="button" id="stuCancel">ยกเลิก</button></p>
+    </form>
+    <div id="uOut" class="scroll"></div>
   </section>
 
-  <!-- 4. จัดการนักเรียน -->
-  <section id="view-stud" class="view">
-    <div class="card">
-      <h2>
-        <span>ทะเบียนนักเรียน (ครบ 31 ฟิลด์ตามแม่แบบ)</span>
-        <button class="btn btn-ok btn-sm" onclick="App.openStudentModal()">+ เพิ่มนักเรียนใหม่</button>
-      </h2>
-      <div class="grid">
-        <div><label>กรองชั้น</label><select id="studClassFilter" onchange="App.renderStudents()"></select></div>
-        <div><label>ค้นหา</label><input type="text" id="studSearch" placeholder="ชื่อ / นามสกุล / ชื่อเล่น" oninput="App.renderStudents()"></div>
-      </div>
-      <div id="studTable" class="tbl-wrap" style="margin-top:10px;"></div>
+  <section data-view="cfg" class="card" hidden>
+    <div class="grid">
+      <div><label>ปีการศึกษา (พ.ศ.)</label><input id="cYear" inputmode="numeric"></div>
+      <div><label>ภาคเรียน</label><select id="cTerm"><option>1</option><option>2</option></select></div>
+      <div><label>วันเปิดเทอม</label><input type="date" id="cStart"></div>
+      <div><label>วันปิดเทอม</label><input type="date" id="cEnd"></div>
     </div>
+    <p><label>วันหยุด (yyyy-MM-dd คั่นด้วยจุลภาค)</label><input id="cHol"></p>
+    <p><label>ชั้นเรียน (คั่นด้วยจุลภาค)</label><input id="cClasses"></p>
+    <p><button id="cSave" class="main">บันทึกการตั้งค่า</button> <button id="cClose">ปิดเทอม</button></p>
   </section>
+</main>
 
-  <!-- 5. โมดูล ปพ.5 / ปพ.6 -->
-  <section id="view-pp5" class="view">
-    <div class="card">
-      <h2>
-        <span>โมดูล ปพ.5 / ปพ.6 (ประถมศึกษา ป.1–ป.6 และอนุบาล อ.1–อ.3)</span>
-        <span style="display:flex; gap:6px;">
-          <button class="btn btn-warn btn-sm" onclick="App.togglePP5Lock()">ล็อก/ปลดล็อกผล</button>
-          <button class="btn btn-sec btn-sm" onclick="App.showAuditLog()">ดู Audit Log</button>
-        </span>
-      </h2>
-      <div class="grid">
-        <div><label>ปีการศึกษา (พ.ศ.)</label><input type="text" id="pp5Year" value="2569"></div>
-        <div><label>ภาคเรียน</label><select id="pp5Term" onchange="App.renderPP5()"><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option></select></div>
-        <div><label>ระดับชั้น</label><select id="pp5Class" onchange="App.renderPP5()"></select></div>
-        <div id="pp5SubjectWrap"><label>รายวิชา</label><select id="pp5Subject" onchange="App.renderPP5()"></select></div>
-      </div>
-      <div id="pp5Msg" class="msg"></div>
-      <div id="pp5Workspace" class="tbl-wrap" style="margin-top:12px;"></div>
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="App.savePP5()">บันทึกคะแนน/ผลการประเมิน</button>
-        <button class="btn btn-ok" onclick="App.openPP6Preview()">ดูตัวอย่าง ปพ.6 / ตรวจสอบก่อนพิมพ์</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. แม่แบบ & พิมพ์ PDF -->
-  <section id="view-tpl" class="view">
-    <div class="card">
-      <h2>กลไกแม่แบบ .xlsx (รักษา Format 100%) และพิมพ์ PDF</h2>
-      <div style="border:2px dashed #3b82f6; background:#eff6ff; padding:14px; border-radius:10px;">
-        <label>แนบไฟล์แม่แบบ (.xlsx) เช่น ปพ.5 / ปพ.6 / บันทึกมาเรียน</label>
-        <input type="file" id="tplFileInput" accept=".xlsx" onchange="App.inspectTemplateFile(this)">
-        <div id="tplInspectOut" style="margin-top:10px;"></div>
-      </div>
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="App.generateFilledXlsx()">สร้างไฟล์ .xlsx จากแม่แบบ (สแกน Error ก่อนโหลด)</button>
-        <button class="btn btn-sec" onclick="App.printCurrentPP6()">พิมพ์ PDF (ปพ.6 / ปพ.5)</button>
-      </div>
-      <div id="tplMsg" class="msg"></div>
-    </div>
-  </section>
-
-  <!-- 7. ตั้งค่าเทอม & ระบบ -->
-  <section id="view-cfg" class="view">
-    <div class="card">
-      <h2>ตั้งค่าภาคเรียน วันหยุด รายชื่อชั้น และการเชื่อมต่อ Google</h2>
-      <div class="grid">
-        <div><label>ปีการศึกษา (พ.ศ.)</label><input type="text" id="cfgYear" value="2569"></div>
-        <div><label>ภาคเรียน</label><select id="cfgTerm"><option value="1">1</option><option value="2">2</option></select></div>
-        <div><label>วันเปิดเทอม</label><input type="date" id="cfgStart" value="2026-05-16"></div>
-        <div><label>วันปิดเทอม</label><input type="date" id="cfgEnd" value="2026-10-10"></div>
-        <div style="grid-column:1/-1;"><label>วันหยุดพิเศษ (คั่นด้วยจุลภาค yyyy-MM-dd)</label><input type="text" id="cfgHolidays" value="2026-06-03,2026-07-28,2026-08-12"></div>
-        <div style="grid-column:1/-1;"><label>รายชื่อชั้นเรียน (ตั้งค่าเพิ่ม/ลดได้ คั่นด้วยจุลภาค)</label><input type="text" id="cfgClasses" value="อ.1,อ.2,อ.3,ป.1,ป.2,ป.3,ป.4,ป.5,ป.6"></div>
-        <div style="grid-column:1/-1;"><label>Google Apps Script Web App URL (สำหรับโหมดออนไลน์)</label><input type="url" id="cfgApiUrl" value="https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec"></div>
-        <div style="grid-column:1/-1;"><label>Google OAuth Client ID (สำหรับเข้าสู่ระบบด้วย Google)</label><input type="text" id="cfgClientId" value="88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com"></div>
-      </div>
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="App.saveConfig()">บันทึกการตั้งค่าเทอม</button>
-        <button class="btn btn-sec" onclick="App.testApiConnection()">ทดสอบเชื่อมต่อ Google API</button>
-        <button class="btn btn-ok" onclick="App.ensureMonthTab()">สร้างแท็บเดือนปัจจุบัน (Idempotent)</button>
-        <button class="btn btn-err" onclick="App.closeTerm()">ปิดเทอม &amp; เก็บไฟล์เข้า Drive</button>
-      </div>
-      <div id="cfgMsg" class="msg"></div>
-    </div>
-  </section>
-</div>
-
-<!-- Modal นักเรียน -->
-<div id="studModal" class="modal-bg">
-  <div class="modal">
-    <h3 style="margin-top:0;">ข้อมูลนักเรียน (31 ฟิลด์ตามชีต 'ข้อมูล')</h3>
-    <div id="studFormGrid" class="grid"></div>
-    <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
-      <button class="btn btn-sec" onclick="App.closeStudentModal()">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="App.saveStudent()">บันทึกข้อมูลนักเรียน</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal ปพ.6 / Audit -->
-<div id="infoModal" class="modal-bg">
-  <div class="modal">
-    <div id="infoModalBody"></div>
-    <div style="margin-top:12px; text-align:right;" class="no-print">
-      <button class="btn btn-primary" onclick="window.print()">พิมพ์ / Save PDF</button>
-      <button class="btn btn-sec" onclick="document.getElementById('infoModal').classList.remove('open')">ปิด</button>
-    </div>
-  </div>
-</div>
-<!-- pp5_engine.js -->
 <script>
-/**
- * pp5_engine.js — เอนจินคำนวณสูตร ปพ.5 / ปพ.6 และมาเรียน (ใช้ร่วมกันทั้ง Web, Apps Script และ Node.js)
- * ยึดตามสูตรในไฟล์ต้นฉบับเท่านั้น ห้ามนำกติกาภายนอกมาแทนที่
- */
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.PP5Engine = factory();
+const API_URL = 'https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec';
+const CLIENT_ID = '88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com';
+const MARKS = [['/', 'มา'], ['ล', 'ลา'], ['ข', 'ขาด'], ['ป', 'ป่วย']];
+const FIELDS = [['prefix','คำนำหน้า'],['firstName','ชื่อ *'],['lastName','นามสกุล *'],['className','ชั้น *'],['nickname','ชื่อเล่น'],
+ ['citizenId','เลขบัตรประชาชน'],['ethnicity','เชื้อชาติ'],['nationality','สัญชาติ'],['religion','ศาสนา'],['birthDay','วันเกิด'],['birthMonth','เดือนเกิด'],['birthYear','ปีเกิด (พ.ศ.)'],
+ ['fatherName','ชื่อบิดา'],['fatherJob','อาชีพบิดา'],['motherName','ชื่อมารดา'],['motherJob','อาชีพมารดา'],['guardianName','ชื่อผู้ปกครอง'],['guardianJob','อาชีพผู้ปกครอง'],['guardianRelation','เกี่ยวข้องเป็น'],['guardianPhone','เบอร์โทร'],
+ ['houseNo','บ้านเลขที่'],['street','ถนน'],['soi','ซอย'],['moo','หมู่'],['subDistrict','ตำบล'],['district','อำเภอ'],['province','จังหวัด'],['postalCode','รหัสไปรษณีย์']];
+
+let token = sessionStorage.getItem('att_token') || '';
+let data = null;            // ผลจาก bootstrap
+let saved = {}, draft = {}; // เครื่องหมายในชีต / ที่กำลังแก้
+let loaded = false, busy = false, loadSeq = 0, editing = null, current = {};
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = v => String(v || '').replace(/[\s.]/g, '');
+const thai = d => d ? d.split('-').reverse().map((x, i) => i === 2 ? +x + 543 : +x).join('/') : '';
+
+function say(text, type = 'ok') { const m = $('msg'); m.textContent = text; m.className = type; m.hidden = !text; }
+
+async function api(action, payload = {}) {
+  let res;
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, action, token }) });
+    res = await r.json();
+  } catch (e) {
+    throw new Error('ติดต่อ Apps Script ไม่ได้ ตรวจสอบอินเทอร์เน็ตและการ Deploy (Who has access: Anyone)');
   }
-}(typeof self !== 'undefined' ? self : this, function () {
-  'use strict';
+  if (res.authError) { signOut(); throw new Error(res.error); }
+  if (!res.ok && !res.conflict) throw new Error(res.error || 'เกิดข้อผิดพลาด');
+  return res;
+}
 
-  /** ป้องกันค่า -0 หรือ -0.00 */
-  function fixNegZero(n) {
-    if (typeof n !== 'number' || !isFinite(n)) return n;
-    return Object.is(n, -0) || n === 0 ? 0 : n;
+// ครอบทุกงาน: กันกดซ้ำ และแสดงข้อผิดพลาดเสมอ
+async function run(label, fn) {
+  if (busy) return;
+  busy = true; say(label, 'warn'); document.body.style.cursor = 'wait'; updateButtons();
+  try { await fn(); } catch (e) { say(e.message, 'err'); }
+  busy = false; document.body.style.cursor = ''; updateButtons();
+}
+
+function signOut() {
+  token = ''; data = null; sessionStorage.removeItem('att_token');
+  $('app').hidden = $('logout').hidden = true; $('login').hidden = false;
+  $('who').textContent = 'ยังไม่ได้เข้าสู่ระบบ'; $('fileInfo').textContent = '';
+}
+
+async function boot() {
+  data = await api('bootstrap');
+  if (!data.user || !data.students) throw new Error('Apps Script ยังเป็นเวอร์ชันเก่า: วาง Code.gs ใหม่แล้ว Deploy เป็น New version');
+  $('login').hidden = true; $('app').hidden = $('logout').hidden = false;
+  $('who').textContent = `${data.user.name} (${data.user.role})`;
+  $('fileInfo').innerHTML = `ข้อมูลเขียนลงไฟล์: <a target="_blank" rel="noopener" href="${esc(data.sheetUrl)}">${esc(data.sheetName)}</a>`;
+  fillSelects();
+  const c = data.config;
+  $('cYear').value = c.academicYear; $('cTerm').value = c.term; $('cStart').value = c.startDate; $('cEnd').value = c.endDate;
+  $('cHol').value = c.holidays.join(','); $('cClasses').value = c.classes.join(',');
+  $('cfgTab').hidden = data.user.role !== 'admin';
+  $('addStu').hidden = data.user.role === 'director';
+  $('date').max = data.today; $('date').value ||= data.today;
+  renderStudents();
+  await loadDay();
+}
+
+function fillSelects() {
+  const classes = [...data.config.classes];
+  data.students.forEach(s => { if (!classes.some(c => norm(c) === norm(s.className))) classes.push(s.className); });
+  const own = data.user.role === 'teacher' ? classes.filter(c => data.user.classes.some(x => norm(x) === norm(c))) : classes;
+  for (const [id, list, all] of [['cls', own.length ? own : classes], ['sCls', classes, true], ['uCls', classes, true]]) {
+    const el = $(id), prev = el.value;
+    el.innerHTML = (all ? '<option value="">ทุกชั้น</option>' : '') + list.map(c => `<option>${esc(c)}</option>`).join('');
+    if (list.includes(prev)) el.value = prev;
   }
+  $('sTerm').innerHTML = '<option value="">เทอมปัจจุบัน</option>' + data.history.map(h =>
+    `<option value="${esc(h.ssId)}">${esc(h.term)}/${esc(h.academicYear)}</option>`).join('');
+}
 
-  /** จำลอง Excel ROUND(value, digits) — ปัดครึ่งขึ้น (half away from zero) */
-  function roundExcel(val, digits) {
-    if (val === '' || val === null || val === undefined || isNaN(val)) return '';
-    const d = digits || 0;
-    const factor = Math.pow(10, d);
-    const sign = val < 0 ? -1 : 1;
-    // เพิ่ม epsilon เล็กน้อยเพื่อแก้ปัญหา floating point เช่น 1.005 * 100 = 100.49999999999999
-    const rounded = sign * Math.round(Math.abs(val) * factor + 1e-11) / factor;
-    return fixNegZero(rounded);
+// ---------- เช็คชื่อ
+const inClass = () => data.students.filter(s => norm(s.className) === norm($('cls').value));
+const canEdit = () => data && (data.user.role === 'admin' ||
+  (data.user.role === 'teacher' && data.user.classes.some(c => norm(c) === norm($('cls').value))));
+const changes = () => inClass().filter(s => (draft[s.rowIndex] || '') !== (saved[s.rowIndex] || ''));
+
+async function loadDay() {
+  const seq = ++loadSeq, date = $('date').value, className = $('cls').value;
+  loaded = false; saved = {}; draft = {}; current = { date, className };
+  $('thaiDate').textContent = thai(date);
+  $('list').textContent = 'กำลังโหลด...'; updateButtons();
+  const weekend = date && [0, 6].includes(new Date(date + 'T12:00:00').getDay());
+  $('dayNote').textContent = data.config.holidays.includes(date) ? 'หมายเหตุ: วันนี้ตั้งเป็นวันหยุด' : weekend ? 'หมายเหตุ: วันเสาร์/อาทิตย์' : '';
+  try {
+    const res = await api('getAttendance', { date, className });
+    if (seq !== loadSeq) return;
+    saved = res.marks; draft = { ...saved }; loaded = true;
+    say('');
+    renderList();
+  } catch (e) {
+    if (seq !== loadSeq) return;
+    $('list').textContent = 'โหลดข้อมูลไม่สำเร็จ'; say(e.message, 'err');
   }
+}
 
-  /** จำลอง Excel ROUNDDOWN(value, digits) */
-  function roundDownExcel(val, digits) {
-    if (val === '' || val === null || val === undefined || isNaN(val)) return '';
-    const d = digits || 0;
-    const factor = Math.pow(10, d);
-    const sign = val < 0 ? -1 : 1;
-    const truncated = sign * Math.floor(Math.abs(val) * factor + 1e-11) / factor;
-    return fixNegZero(truncated);
+function renderList() {
+  const students = inClass(), off = canEdit() ? '' : 'disabled';
+  $('list').innerHTML = students.length ? students.map(s => `<div class="row">
+    <div>${esc(s.no)}. ${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</div>
+    <div class="marks">${MARKS.map(([m, label], i) =>
+      `<button type="button" ${off} class="s${i} ${draft[s.rowIndex] === m ? 'sel' : ''}" data-row="${s.rowIndex}" data-mark="${m}">${label}</button>`).join('')}</div>
+  </div>`).join('') : '<p>ยังไม่มีนักเรียนในชั้นนี้ เพิ่มได้ที่แท็บ "นักเรียน"</p>';
+  updateButtons();
+}
+
+function updateButtons() {
+  if (!data) return;
+  const n = loaded ? changes().length : 0;
+  $('save').disabled = busy || !n || !canEdit();
+  $('save').textContent = n ? `บันทึกลงชีต (${n} คน)` : 'บันทึกลงชีต';
+  $('allPresent').disabled = busy || !loaded || !canEdit();
+  $('date').disabled = $('cls').disabled = busy;
+}
+
+$('list').onclick = e => {
+  const b = e.target.closest('button[data-mark]');
+  if (!b || busy) return;
+  const row = b.dataset.row;
+  draft[row] = draft[row] === b.dataset.mark ? '' : b.dataset.mark;
+  say('ยังไม่ได้บันทึก', 'warn'); renderList();
+};
+$('allPresent').onclick = () => {
+  // เติมเฉพาะคนที่ยังว่าง ไม่ทับ ลา/ขาด/ป่วย
+  inClass().forEach(s => { draft[s.rowIndex] ||= '/'; });
+  say('ยังไม่ได้บันทึก', 'warn'); renderList();
+};
+
+$('save').onclick = () => run('กำลังบันทึกลงชีต...', async () => {
+  const payload = { ...current, records: changes().map(s => ({ rowIndex: s.rowIndex,
+    name: `${s.firstName} ${s.lastName}`, status: draft[s.rowIndex] || '', prev: saved[s.rowIndex] || '' })) };
+  let res = await api('saveAttendance', payload);
+  if (res.conflict) {
+    if (!confirm(res.error + '\nต้องการเขียนทับหรือไม่?')) return say('ยังไม่ได้บันทึก: ' + res.error, 'warn');
+    res = await api('saveAttendance', { ...payload, force: true });
   }
+  if (!res.marks) throw new Error('เซิร์ฟเวอร์ไม่ยืนยันการบันทึก');
+  saved = res.marks; draft = { ...saved }; renderList();
+  say(`บันทึกลงแท็บ "${res.tabName}" แล้ว ${res.saved} คน (${current.className} ${thai(current.date)})`);
+});
 
-  /** ป้องกัน Formula Injection (ค่าที่ขึ้นต้นด้วย = + - @ \t \r) */
-  function sanitizeCell(val) {
-    if (val === null || val === undefined) return '';
-    if (typeof val === 'number') return fixNegZero(val);
-    const s = String(val);
-    if (/^[=+\-@\t\r]/.test(s)) {
-      return "'" + s;
-    }
-    return s;
+const dirty = () => loaded && changes().length > 0;
+function onPick() {
+  if (dirty() && !confirm('มีข้อมูลที่ยังไม่ได้บันทึก ต้องการทิ้งหรือไม่?')) {
+    $('date').value = current.date; $('cls').value = current.className; return;
   }
+  loadDay();
+}
+$('date').onchange = $('cls').onchange = onPick;
+window.onbeforeunload = e => { if (data && dirty()) { e.preventDefault(); e.returnValue = ''; } };
 
-  /**
-   * แปลงร้อยละเป็นระดับผลการเรียน (เกรด) ตามสูตรในชีต วิชาที่ 1..20 (คอลัมน์ AF, BJ, BU)
-   * สูตรต้นฉบับ: IF(AE<50,0,IF(AE<55,1,IF(AE<60,1.5,IF(AE<65,2,IF(AE<70,2.5,IF(AE<75,3,IF(AE<80,3.5,4)))))))
-   */
-  function scorePercentToGrade(pct) {
-    if (pct === '' || pct === null || pct === undefined || isNaN(pct)) return '';
-    const v = Number(pct);
-    if (v < 50) return 0;
-    if (v < 55) return 1;
-    if (v < 60) return 1.5;
-    if (v < 65) return 2;
-    if (v < 70) return 2.5;
-    if (v < 75) return 3;
-    if (v < 80) return 3.5;
-    return 4;
-  }
+// ---------- สรุป
+$('sLoad').onclick = () => run('กำลังอ่านข้อมูลจากชีต...', async () => {
+  const res = await api('getSummary', { ssId: $('sTerm').value });
+  const cls = $('sCls').value, from = $('sFrom').value, to = $('sTo').value;
+  const count = {};
+  res.entries.forEach(([d, row, m]) => {
+    if ((from && d < from) || (to && d > to)) return;
+    (count[row] ||= { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 })[m]++;
+  });
+  const rows = res.students.filter(s => !cls || norm(s.className) === norm(cls)).map(s => {
+    const c = count[s.rowIndex] || { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 };
+    const total = MARKS.reduce((a, [m]) => a + c[m], 0);
+    return `<tr><td>${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</td><td>${esc(s.className)}</td>${MARKS.map(([m]) =>
+      `<td class="n">${c[m]}</td>`).join('')}<td class="n">${total ? (c['/'] * 100 / total).toFixed(2) + '%' : '-'}</td></tr>`;
+  });
+  $('sOut').innerHTML = `<table><tr><th>ชื่อ-สกุล</th><th>ชั้น</th>${MARKS.map(m => `<th class="n">${m[1]}</th>`).join('')}<th class="n">% มา</th></tr>${rows.join('')}</table>`;
+  say('');
+});
 
-  /**
-   * คำนวณผลรายวิชา 1 ภาคเรียน (ตรงกับชีต วิชาที่ 1..20)
-   * @param {Array<number|''>} formativeScores คะแนนระหว่างภาค (สูงสุด 25 ช่อง)
-   * @param {Array<number>} formativeMax คะแนนเต็มแต่ละช่องระหว่างภาค (แถว 6)
-   * @param {number} formativeWeight น้ำหนักระหว่างภาค เช่น 70 ($M$3)
-   * @param {number|''} finalScore คะแนนสอบปลายภาค
-   * @param {number} finalWeight น้ำหนักปลายภาค เช่น 30 ($O$3)
-   */
-  function calcPrimarySubjectTerm(formativeScores, formativeMax, formativeWeight, finalScore, finalWeight) {
-    const sumMax = (formativeMax || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
-    const hasAnyFormative = (formativeScores || []).some(v => v !== '' && v !== null && v !== undefined);
-    const sumFormative = (formativeScores || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+// ---------- นักเรียน
+function renderStudents() {
+  const cls = $('uCls').value, ro = data.user.role === 'director';
+  $('uOut').innerHTML = '<table><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th></th></tr>' +
+    data.students.filter(s => !cls || norm(s.className) === norm(cls)).map(s =>
+      `<tr><td>${esc(s.no)}</td><td>${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</td><td>${esc(s.className)}</td>
+       <td>${ro ? '' : `<button data-edit="${s.rowIndex}">แก้ไข</button>`}</td></tr>`).join('') + '</table>';
+}
+function openForm(s) {
+  editing = s;
+  $('stuFields').innerHTML = FIELDS.map(([k, label]) =>
+    `<div><label>${label}</label><input name="${k}" value="${esc(s[k])}" ${['firstName','lastName','className'].includes(k) ? 'required' : ''}></div>`).join('');
+  $('stuForm').hidden = false; $('stuForm').scrollIntoView();
+}
+$('uCls').onchange = renderStudents;
+$('addStu').onclick = () => openForm({ className: $('uCls').value || $('cls').value });
+$('uOut').onclick = e => { const id = e.target.dataset.edit; if (id) openForm(data.students.find(s => s.rowIndex === +id)); };
+$('stuCancel').onclick = () => { $('stuForm').hidden = true; };
+$('stuForm').onsubmit = e => {
+  e.preventDefault();
+  const student = { ...Object.fromEntries(new FormData(e.target)), rowIndex: editing.rowIndex };
+  run('กำลังบันทึกนักเรียนลงชีต...', async () => {
+    const res = await api('saveStudent', { student });
+    data.students = res.students; $('stuForm').hidden = true; fillSelects(); renderStudents(); await loadDay();
+    say('บันทึกนักเรียนลงชีต "ข้อมูล" แล้ว');
+  });
+};
 
-    // สูตร AB7: IFERROR(ROUND(SUM(C7:AA7)/(SUM($C$6:$AA$6)/$M$3),2),"")
-    let formativeWeighted = '';
-    if (sumMax > 0 && formativeWeight > 0) {
-      formativeWeighted = roundExcel(sumFormative / (sumMax / formativeWeight), 2);
-    } else if (hasAnyFormative) {
-      formativeWeighted = '';
-    }
+// ---------- ตั้งค่า
+const split = v => v.split(',').map(x => x.trim()).filter(Boolean);
+$('cSave').onclick = () => run('กำลังบันทึก...', async () => {
+  const res = await api('saveConfig', { config: { academicYear: $('cYear').value, term: $('cTerm').value,
+    startDate: $('cStart').value, endDate: $('cEnd').value, holidays: split($('cHol').value), classes: split($('cClasses').value) } });
+  data.config = res.config; fillSelects(); await loadDay(); say('บันทึกการตั้งค่าแล้ว');
+});
+$('cClose').onclick = () => {
+  if (prompt('การปิดเทอมจะเก็บไฟล์นี้เข้าคลังและเริ่มไฟล์ใหม่ พิมพ์ "ปิดเทอม" เพื่อยืนยัน') !== 'ปิดเทอม') return;
+  run('กำลังปิดเทอม...', async () => { const res = await api('closeTerm'); await boot(); say(res.message); });
+};
 
-    const fVal = (finalScore === '' || finalScore === null || finalScore === undefined) ? 0 : Number(finalScore);
-    const fw = Number(formativeWeighted) || 0;
-    // สูตร AD7: SUM(AB7:AC7)
-    const termTotal = roundExcel(fw + fVal, 4);
-    const fullTotal = (Number(formativeWeight) || 0) + (Number(finalWeight) || 0);
-    // สูตร AE7: ROUND(AD7*100/$AD$6, 2)
-    const termPercent = fullTotal > 0 ? roundExcel((termTotal * 100) / fullTotal, 2) : '';
-    const termGrade = termPercent === '' ? '' : scorePercentToGrade(termPercent);
+// ---------- เริ่มต้น
+document.querySelector('nav').onclick = e => {
+  const tab = e.target.dataset.tab; if (!tab) return;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === e.target));
+  document.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.dataset.view !== tab; });
+};
+$('logout').onclick = async () => { try { await api('logout'); } catch (e) {} signOut(); say(''); };
 
-    return {
-      formativeWeighted: formativeWeighted === '' ? '' : fixNegZero(formativeWeighted),
-      finalScore: (finalScore === '' || finalScore === null || finalScore === undefined) ? '' : fixNegZero(fVal),
-      termTotal: fixNegZero(termTotal),
-      termPercent: termPercent === '' ? '' : fixNegZero(termPercent),
-      termGrade
-    };
-  }
-
-  /**
-   * คำนวณผลรายวิชาสรุปรายปี (ตรงกับคอลัมน์ BS, BT, BU ในชีต วิชาที่ 1..20)
-   * สูตร BS: SUM(BM, BQ)
-   * สูตร BT: IFERROR(ROUND(AVERAGE(BN, BR), 0), "0.00")
-   * สูตร BU: scorePercentToGrade(BT)
-   */
-  function calcPrimarySubjectYear(term1Total, term2Total, term1Percent, term2Percent) {
-    const t1 = Number(term1Total) || 0;
-    const t2 = Number(term2Total) || 0;
-    const yearTotal = fixNegZero(roundExcel(t1 + t2, 4));
-    const nums = [];
-    if (term1Percent !== '' && term1Percent !== null && term1Percent !== undefined && !isNaN(term1Percent)) nums.push(Number(term1Percent));
-    if (term2Percent !== '' && term2Percent !== null && term2Percent !== undefined && !isNaN(term2Percent)) nums.push(Number(term2Percent));
-    const yearPercent = nums.length > 0
-      ? fixNegZero(roundExcel(nums.reduce((a, b) => a + b, 0) / nums.length, 0))
-      : 0;
-    const yearGrade = scorePercentToGrade(yearPercent);
-    return { yearTotal, yearPercent, yearGrade };
-  }
-
-  /**
-   * คำนวณ GPA ถ่วงน้ำหนักตามชั่วโมงเรียน (ตรงกับ เกรดรายชั้น 1/2/รวม คอลัมน์ BO6)
-   * สูตร: IFERROR(ROUNDDOWN(SUM(grade*hours)/totalHours, 2), "0.00")
-   */
-  function calcWeightedGPA(subjectGrades, subjectHours) {
-    let weightedSum = 0;
-    let totalHours = 0;
-    for (let i = 0; i < subjectGrades.length; i++) {
-      const g = subjectGrades[i];
-      const h = Number(subjectHours[i]) || 0;
-      if (h > 0 && g !== '' && g !== null && g !== undefined && !isNaN(g)) {
-        weightedSum += Number(g) * h;
-        totalHours += h;
-      }
-    }
-    if (totalHours === 0) return 0;
-    return fixNegZero(roundDownExcel(weightedSum / totalHours, 2));
-  }
-
-  /**
-   * คำนวณผลประเมินคุณลักษณะอันพึงประสงค์ / ค่านิยม 12 ประการ / การอ่านคิดวิเคราะห์ฯ
-   * สูตรต้นฉบับ: <1 ไม่ผ่าน, >=1 & <1.5 ผ่าน, >=1.5 & <2.5 ดี, >=2.5 & <=3 ดีเยี่ยม
-   */
-  function calcTraitResult(scores) {
-    const valid = (scores || []).filter(v => v !== '' && v !== null && v !== undefined && !isNaN(v)).map(Number);
-    if (valid.length === 0) return 'ไม่ผ่าน';
-    const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
-    if (avg < 1) return 'ไม่ผ่าน';
-    if (avg < 1.5) return 'ผ่าน';
-    if (avg < 2.5) return 'ดี';
-    return 'ดีเยี่ยม';
-  }
-
-  /**
-   * คำนวณผลกิจกรรมพัฒนาผู้เรียน (ตรงกับ ปพ.6 เทอม 1 แถว 35)
-   * สูตรต้นฉบับ: IF(VLOOKUP(...,'กิจกรรม 1'!$B$5:$J$49,2)="/","ไม่ผ่าน","ผ่าน")
-   */
-  function calcActivityResult(mark) {
-    return String(mark || '').trim() === '/' ? 'ไม่ผ่าน' : 'ผ่าน';
-  }
-
-  /**
-   * คำนวณผลประเมินมาตรฐานระดับอนุบาล (ตรงกับ 43.สรุปมาตรฐาน เทอม 1/2/รวม)
-   * สูตรต้นฉบับ: IFERROR(MODE(LARGE(range, ROW(INDIRECT("1:"&COUNT(range))))), IF(MAX(range)=0,"",MAX(range)))
-   * หมายเหตุ: MODE บนค่าที่เรียงจากมากไปน้อย จะคืนค่าฐานนิยมที่มีค่าสูงสุดกรณีความถี่เท่ากัน; ถ้าไม่มีค่าซ้ำ MODE คืน #N/A -> ใช้ MAX
-   */
-  function calcKindergartenStandard(scores) {
-    const valid = (scores || []).filter(v => v !== '' && v !== null && v !== undefined && !isNaN(v) && Number(v) > 0).map(Number);
-    if (valid.length === 0) return { level: '', label: '' };
-    const sorted = valid.slice().sort((a, b) => b - a);
-    const freq = {};
-    let maxFreq = 0;
-    sorted.forEach(v => {
-      freq[v] = (freq[v] || 0) + 1;
-      if (freq[v] > maxFreq) maxFreq = freq[v];
-    });
-    let chosen;
-    if (maxFreq > 1) {
-      // เมื่อความถี่เท่ากัน LibreOffice Calc / ODF MODE คืนค่าน้อยที่สุด
-      const asc = valid.slice().sort((a, b) => a - b);
-      chosen = asc.find(v => freq[v] === maxFreq);
-    } else {
-      chosen = sorted[0]; // MAX
-    }
-    const label = chosen === 1 ? 'ควรเสริม' : (chosen === 2 ? 'พอใช้' : 'ดี');
-    return { level: chosen, label };
-  }
-
-  /**
-   * สรุปการมาเรียนรายเดือนของนักเรียน 1 คน (ตามสัญลักษณ์ต้นฉบับ บันทึกมาเรียน2569.xlsx: '/', 'ล', 'ข', 'ป')
-   */
-  function calcAttendanceSummary(dayMarks) {
-    const counts = { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 };
-    (dayMarks || []).forEach(m => {
-      const s = String(m || '').trim();
-      if (counts[s] !== undefined) counts[s]++;
-    });
-    const total = counts['/'] + counts['ล'] + counts['ข'] + counts['ป'];
-    const percent = total > 0 ? roundExcel((counts['/'] / total) * 100, 2) : 0;
-    return {
-      present: counts['/'],
-      leave: counts['ล'],
-      absent: counts['ข'],
-      sick: counts['ป'],
-      total,
-      percent: fixNegZero(percent)
-    };
-  }
-
-  return {
-    fixNegZero,
-    roundExcel,
-    roundDownExcel,
-    sanitizeCell,
-    scorePercentToGrade,
-    calcPrimarySubjectTerm,
-    calcPrimarySubjectYear,
-    calcWeightedGPA,
-    calcTraitResult,
-    calcActivityResult,
-    calcKindergartenStandard,
-    calcAttendanceSummary
-  };
-}));
-
+function initGoogle() {
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => run('กำลังเข้าสู่ระบบ...', async () => {
+    const res = await api('googleLogin', { idToken: r.credential });
+    token = res.token; sessionStorage.setItem('att_token', token);
+    await boot();
+  }) });
+  google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large' });
+}
+if (token) run('กำลังโหลด...', boot);
 </script>
-<!-- xlsx_template_engine.js -->
-<script>
-/**
- * xlsx_template_engine.js — กลไกแทนค่าลงไฟล์แม่แบบ .xlsx โดยแก้ XML ภายใน ZIP โดยตรง
- * รักษา Font, สี, เส้นขอบ, Merge, ความกว้างคอลัมน์, รูปภาพ/ตราครุฑ, Page Setup และ Print Area 100%
- * พร้อมระบบสแกน Error (#VALUE!, #REF!, #NAME?, #DIV/0!, #N/A, #NUM!) ก่อนดาวน์โหลด (D4)
- */
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.XlsxTemplateEngine = factory();
-  }
-}(typeof self !== 'undefined' ? self : this, function () {
-  'use strict';
-
-  const ERROR_TOKENS = ['#VALUE!', '#REF!', '#NAME?', '#DIV/0!', '#N/A', '#NUM!', '#NULL!'];
-
-  function escapeXml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
-  }
-
-  /**
-   * ตรวจหา {{placeholder}} ในไฟล์ .xlsx (จาก sharedStrings.xml และ inlineStr ใน sheet*.xml)
-   * เพื่อให้ผู้ใช้ตรวจตารางจับคู่ (ฟิลด์ <-> เซลล์/placeholder) ก่อนสร้างไฟล์ (D1)
-   */
-  function inspectXlsxTemplate(zip) {
-    const placeholders = new Set();
-    const errors = [];
-    const sheets = [];
-
-    const ssFile = zip.file('xl/sharedStrings.xml');
-    if (ssFile) {
-      const ssXml = ssFile.asText();
-      const matches = ssXml.match(/\{\{[^}]+\}\}/g) || [];
-      matches.forEach(m => placeholders.add(m));
-    }
-
-    Object.keys(zip.files).forEach(fn => {
-      if (/^xl\/worksheets\/sheet\d+\.xml$/i.test(fn)) {
-        const xml = zip.file(fn).asText();
-        sheets.push(fn);
-        const matches = xml.match(/\{\{[^}]+\}\}/g) || [];
-        matches.forEach(m => placeholders.add(m));
-        ERROR_TOKENS.forEach(tok => {
-          if (xml.includes('>' + tok + '<')) {
-            errors.push({ file: fn, error: tok });
-          }
-        });
-      }
-    });
-
-    return {
-      sheets,
-      placeholders: Array.from(placeholders),
-      existingErrors: errors
-    };
-  }
-
-  /**
-   * แทนค่าทั้งแบบ {{placeholder}} ใน sharedStrings.xml และแบบระบุพิกัดเซลล์โดยตรง { "xl/worksheets/sheet1.xml": { "C7": 85 } }
-   * โดยคง attribute s="..." (style index) ของเซลล์เดิมไว้ 100%
-   */
-  function fillXlsxTemplate(zip, placeholderMap, cellUpdatesBySheet) {
-    // 1. แทนค่า {{key}} ใน sharedStrings.xml
-    const ssFile = zip.file('xl/sharedStrings.xml');
-    if (ssFile && placeholderMap) {
-      let ssXml = ssFile.asText();
-      Object.keys(placeholderMap).forEach(key => {
-        const tag = '{{' + key + '}}';
-        const val = escapeXml(placeholderMap[key] == null ? '' : placeholderMap[key]);
-        ssXml = ssXml.split(tag).join(val);
-      });
-      zip.file('xl/sharedStrings.xml', ssXml);
-    }
-
-    // 2. แทนค่าเฉพาะเซลล์ที่ระบุใน sheet*.xml โดยรักษา style attribute (s="...") เดิม
-    if (cellUpdatesBySheet) {
-      Object.keys(cellUpdatesBySheet).forEach(sheetPath => {
-        const f = zip.file(sheetPath);
-        if (!f) return;
-        let xml = f.asText();
-        const updates = cellUpdatesBySheet[sheetPath];
-        Object.keys(updates).forEach(cellRef => {
-          const val = updates[cellRef];
-          const isNum = typeof val === 'number' && isFinite(val);
-          const cellRe = new RegExp(`(<c\\b[^>]*\\br="${cellRef}"[^>]*>)([\\s\\S]*?)(</c>)`);
-          if (cellRe.test(xml)) {
-            xml = xml.replace(cellRe, (_, openTag, _inner, closeTag) => {
-              // ลบ t="..." เดิมออก แล้วใส่ t="inlineStr" สำหรับข้อความ หรือไม่มี t สำหรับตัวเลข
-              let cleanOpen = openTag.replace(/\s+t="[^"]*"/, '');
-              if (isNum) {
-                return `${cleanOpen}<v>${val}</v>${closeTag}`;
-              }
-              cleanOpen = cleanOpen.replace(/>$/, ' t="inlineStr">');
-              return `${cleanOpen}<is><t>${escapeXml(val == null ? '' : val)}</t></is>${closeTag}`;
-            });
-          }
-        });
-        zip.file(sheetPath, xml);
-      });
-    }
-
-    // 3. บังคับให้ Excel/Calc คำนวณสูตรใหม่เมื่อเปิดไฟล์ (fullCalcOnLoad="1")
-    const wbFile = zip.file('xl/workbook.xml');
-    if (wbFile) {
-      let wbXml = wbFile.asText();
-      if (/<calcPr\b/.test(wbXml)) {
-        wbXml = wbXml.replace(/<calcPr\b([^>]*)\/?>/, (m, attrs) => {
-          if (/fullCalcOnLoad=/.test(attrs)) return m.replace(/fullCalcOnLoad="[^"]*"/, 'fullCalcOnLoad="1"');
-          return `<calcPr${attrs} fullCalcOnLoad="1"/>`;
-        });
-      }
-      zip.file('xl/workbook.xml', wbXml);
-    }
-
-    return zip;
-  }
-
-  /** สแกนหา Error ในเซลล์สูตรของไฟล์ผลลัพธ์ก่อนอนุญาตให้ดาวน์โหลด (D4) */
-  function scanXlsxForErrors(zip) {
-    const found = [];
-    Object.keys(zip.files).forEach(fn => {
-      if (!/^xl\/worksheets\/sheet\d+\.xml$/i.test(fn)) return;
-      const xml = zip.file(fn).asText();
-      const cellRe = /<c\b[^>]*\br="([A-Z]+\d+)"[^>]*t="e"[^>]*>[\s\S]*?<v>([^<]+)<\/v>/g;
-      let m;
-      while ((m = cellRe.exec(xml)) !== null) {
-        if (ERROR_TOKENS.includes(m[2])) {
-          found.push({ sheetFile: fn, cell: m[1], error: m[2] });
-        }
-      }
-    });
-    return found;
-  }
-
-  return {
-    ERROR_TOKENS,
-    inspectXlsxTemplate,
-    fillXlsxTemplate,
-    scanXlsxForErrors
-  };
-}));
-
-</script>
-<!-- app_logic.js -->
-<script>
-/**
- * app_logic.js — Frontend Application Logic (Mock Test Mode + Google Apps Script API Mode)
- * ใช้ PP5Engine และ XlsxTemplateEngine ร่วมกัน
- */
-(function () {
-  'use strict';
-
-  const DEFAULT_APP_CONFIG = {
-    API_URL: 'https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec',
-    GOOGLE_CLIENT_ID: '88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com',
-    CLASSES: ['อ.1', 'อ.2', 'อ.3', 'ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'],
-    MONTH_TABS: [
-      { key: 'พค', label: 'พฤษภาคม (พ.ค.)', m: '05' },
-      { key: 'มิย', label: 'มิถุนายน (มิ.ย.)', m: '06' },
-      { key: 'กค', label: 'กรกฎาคม (ก.ค.)', m: '07' },
-      { key: 'สค', label: 'สิงหาคม (ส.ค.)', m: '08' },
-      { key: 'กย', label: 'กันยายน (ก.ย.)', m: '09' },
-      { key: 'ตค', label: 'ตุลาคม (ต.ค.)', m: '10' },
-      { key: 'พย', label: 'พฤศจิกายน (พ.ย.)', m: '11' },
-      { key: 'ธค', label: 'ธันวาคม (ธ.ค.)', m: '12' },
-      { key: 'มค', label: 'มกราคม (ม.ค.)', m: '01' },
-      { key: 'กพ', label: 'กุมภาพันธ์ (ก.พ.)', m: '02' },
-      { key: 'มีค', label: 'มีนาคม (มี.ค.)', m: '03' }
-    ],
-    STUDENT_SCHEMA: [
-      ['no', 'ที่'], ['prefix', 'คำนำหน้า'], ['firstName', 'ชื่อ'], ['lastName', 'นามสกุล'],
-      ['className', 'ชั้น'], ['nickname', 'ชื่อเล่น'], ['citizenId', 'เลขบัตรประชาชน'],
-      ['ethnicity', 'เชื้อชาติ'], ['nationality', 'สัญชาติ'], ['religion', 'ศาสนา'],
-      ['birthDay', 'วันที่เกิด'], ['birthMonth', 'เดือนเกิด'], ['birthYear', 'ปี พ.ศ. เกิด'],
-      ['fatherName', 'ชื่อ-สกุล บิดา'], ['fatherJob', 'อาชีพบิดา'],
-      ['motherName', 'ชื่อ-สกุล มารดา'], ['motherJob', 'อาชีพมารดา'],
-      ['guardianName', 'ชื่อ-สกุล ผู้ปกครอง'], ['guardianJob', 'อาชีพผู้ปกครอง'],
-      ['guardianRelation', 'เกี่ยวข้องเป็น'], ['guardianPhone', 'เบอร์โทรผู้ปกครอง'],
-      ['houseNo', 'บ้านเลขที่'], ['street', 'ถนน'], ['soi', 'ซอย'], ['moo', 'หมู่ที่'],
-      ['subDistrict', 'ตำบล'], ['district', 'อำเภอ'], ['province', 'จังหวัด'], ['postalCode', 'รหัสไปรษณีย์']
-    ],
-    SUBJECTS: [
-      { code: 'ท11101', name: 'ภาษาไทย', hours: 200 },
-      { code: 'ค11101', name: 'คณิตศาสตร์', hours: 200 },
-      { code: 'ว11101', name: 'วิทยาศาสตร์และเทคโนโลยี', hours: 80 },
-      { code: 'ส11101', name: 'สังคมศึกษา ศาสนาและวัฒนธรรม', hours: 80 },
-      { code: 'อ11101', name: 'ภาษาอังกฤษ', hours: 120 }
-    ]
-  };
-
-  function createMockStudents() {
-    const classes = ['อ.1', 'อ.2', 'อ.3', 'ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6'];
-    const list = [];
-    let seq = 1;
-    classes.forEach((cls, ci) => {
-      for (let i = 1; i <= 3; i++) {
-        list.push({
-          rowIndex: 6 + seq,
-          no: String(seq),
-          prefix: i % 2 === 1 ? 'เด็กชาย' : 'เด็กหญิง',
-          firstName: `ทดสอบ${ci + 1}_${i}`,
-          lastName: `ตัวอย่าง`,
-          className: cls,
-          nickname: `น้อง${i}`,
-          citizenId: `10000000000${String(seq).padStart(2, '0')}`,
-          ethnicity: 'ไทย', nationality: 'ไทย', religion: 'พุทธ',
-          birthDay: '10', birthMonth: 'พฤษภาคม', birthYear: String(2562 - Math.floor(ci / 2)),
-          fatherName: 'นายสมมติ บิดา', fatherJob: 'เกษตรกร',
-          motherName: 'นางสมมติ มารดา', motherJob: 'ค้าขาย',
-          guardianName: 'นายสมมติ บิดา', guardianJob: 'เกษตรกร',
-          guardianRelation: 'บิดา', guardianPhone: '080-000-0000',
-          houseNo: '99', street: '-', soi: '-', moo: '1',
-          subDistrict: 'ดอยเต่า', district: 'ดอยเต่า', province: 'เชียงใหม่', postalCode: '50260'
-        });
-        seq++;
-      }
-    });
-    return list;
-  }
-
-  const State = {
-    mockMode: true,
-    apiUrl: DEFAULT_APP_CONFIG.API_URL,
-    token: '',
-    user: { email: 'admin@school.local', name: 'ผู้ดูแลระบบ (ทดสอบ)', role: 'admin', classes: [] },
-    revision: 1,
-    classes: DEFAULT_APP_CONFIG.CLASSES.slice(),
-    students: createMockStudents(),
-    attendance: {}, // key: 'yyyy-MM-dd|rowIndex' -> '/'|'ล'|'ข'|'ป'
-    pp5Scores: {},  // key: 'year|term|class|subject|no' -> { formative: [..], finalScore: '' }
-    pp5KG: {},      // key: 'year|term|class|no' -> [1..3, ...]
-    pp5Locks: {},   // key: 'year|term|class|subject' -> boolean
-    auditLogs: [],
-    editingStudentRow: null,
-    templateZip: null,
-    templateFileName: '',
-    templateInspect: null
-  };
-
-  // Seed mock attendance & scores
-  (function seedMock() {
-    const today = '2026-06-15';
-    State.students.forEach((s, idx) => {
-      State.attendance[`${today}|${s.rowIndex}`] = idx % 7 === 0 ? 'ล' : '/';
-      State.pp5Scores[`2569|1|${s.className}|ท11101|${s.no}`] = {
-        formative: [7, 8, 7, 8, 7, 8, 8],
-        finalScore: 22
-      };
-      State.pp5KG[`2569|1|${s.className}|${s.no}`] = [3, 3, 2, 3];
-    });
-  })();
-
-  function $(id) { return document.getElementById(id); }
-
-  function showMsg(elId, text, type) {
-    const el = $(elId);
-    if (!el) return;
-    el.textContent = text;
-    el.className = 'msg ' + (type || 'ok');
-  }
-
-  function toThaiDateStr(iso) {
-    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '-';
-    const [y, m, d] = iso.split('-');
-    return `${parseInt(d, 10)}/${parseInt(m, 10)}/${parseInt(y, 10) + 543}`;
-  }
-
-  function canEditClass(cls) {
-    if (State.user.role === 'director') return false;
-    if (State.user.role === 'teacher' && State.user.classes.length > 0) {
-      return State.user.classes.includes(cls);
-    }
-    return true;
-  }
-
-  async function apiCall(action, payload) {
-    if (State.mockMode) {
-      return { ok: true, mock: true };
-    }
-    if (!State.apiUrl) throw new Error('กรุณาตั้งค่า Google Apps Script Web App URL ในหน้าตั้งค่า');
-    const resp = await fetch(State.apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action, token: State.token }, payload || {}))
-    });
-    const data = await resp.json();
-    if (!data.ok && !data.conflict) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
-    return data;
-  }
-
-  const App = {
-    init() {
-      const todayEl = $('attDate');
-      if (todayEl && !todayEl.value) todayEl.value = '2026-06-15';
-      this.syncClassSelects();
-      this.syncMonthSelect();
-      this.loadAttendance();
-      this.renderDashboard();
-      this.renderHistory();
-      this.renderStudents();
-      this.renderPP5();
-      // Poll revision every 20 seconds when online
-      setInterval(() => {
-        if (!State.mockMode && State.apiUrl && State.token) {
-          apiCall('getRevision').then(r => {
-            if (r.revision && r.revision !== State.revision) {
-              State.revision = r.revision;
-              $('revChip').textContent = 'Sync Rev: ' + State.revision + ' (อัปเดตใหม่)';
-              this.loadAttendance();
-            }
-          }).catch(() => {});
-        }
-      }, 20000);
-    },
-
-    showTab(tab) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
-    },
-
-    toggleMode() {
-      State.mockMode = !State.mockMode;
-      $('modeChip').textContent = State.mockMode ? 'โหมดทดสอบ (Mock Data)' : 'โหมดออนไลน์ (Google Sheets)';
-      $('modeChip').className = 'chip ' + (State.mockMode ? 'ok' : 'warn');
-      $('roleSwitch').style.display = State.mockMode ? 'inline-block' : 'none';
-      $('gsiBtnWrap').style.display = State.mockMode ? 'none' : 'inline-block';
-      if (!State.mockMode) {
-        if (!State.token) {
-          this.initGoogleSignIn();
-          showMsg('attMsg', 'อยู่ในโหมดออนไลน์แล้ว: กรุณากดปุ่ม Sign in with Google ด้านบน (หรือตั้งค่า Google Client ID ในแท็บ 7)', 'warn');
-        } else {
-          this.loadOnlineData();
-        }
-      } else {
-        this.loadAttendance();
-      }
-    },
-
-    initGoogleSignIn() {
-      const clientId = ($('cfgClientId') && $('cfgClientId').value.trim()) || localStorage.getItem('ATT_GOOGLE_CLIENT_ID') || DEFAULT_APP_CONFIG.GOOGLE_CLIENT_ID;
-      if (!clientId) {
-        $('gsiBtnWrap').innerHTML = '<button class="btn btn-sm btn-warn" onclick="App.showTab(\'cfg\')">ตั้งค่า Google Client ID ก่อน</button>';
-        return;
-      }
-      const renderBtn = () => {
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: async (resp) => {
-            try {
-              const res = await apiCall('googleLogin', { idToken: resp.credential });
-              State.token = res.token;
-              State.user = res.user;
-              $('userChip').textContent = `${res.user.name} (${res.user.role})`;
-              $('gsiBtnWrap').innerHTML = '<span class="chip ok">ล็อกอินแล้ว</span>';
-              await this.loadOnlineData();
-              showMsg('attMsg', 'เข้าสู่ระบบสำเร็จ: ' + res.user.email, 'ok');
-            } catch (e) {
-              showMsg('attMsg', 'เข้าสู่ระบบไม่สำเร็จ: ' + e.message, 'err');
-            }
-          }
-        });
-        $('gsiBtnWrap').innerHTML = '';
-        window.google.accounts.id.renderButton($('gsiBtnWrap'), { theme: 'outline', size: 'small' });
-      };
-      if (!window.google || !window.google.accounts) {
-        const sc = document.createElement('script');
-        sc.src = 'https://accounts.google.com/gsi/client';
-        sc.async = true;
-        sc.onload = renderBtn;
-        document.head.appendChild(sc);
-      } else {
-        renderBtn();
-      }
-    },
-
-    async loadOnlineData() {
-      try {
-        const [cfgRes, stRes] = await Promise.all([apiCall('getTermConfig'), apiCall('getStudents')]);
-        if (cfgRes.config) {
-          if (Array.isArray(cfgRes.config.classes) && cfgRes.config.classes.length) {
-            State.classes = cfgRes.config.classes;
-            this.syncClassSelects();
-          }
-          if (cfgRes.config.academicYear) $('cfgYear').value = cfgRes.config.academicYear;
-          if (cfgRes.config.term) $('cfgTerm').value = cfgRes.config.term;
-          if (cfgRes.config.startDate) $('cfgStart').value = cfgRes.config.startDate;
-          if (cfgRes.config.endDate) $('cfgEnd').value = cfgRes.config.endDate;
-        }
-        if (Array.isArray(stRes.students)) {
-          State.students = stRes.students;
-          State.revision = stRes.revision || State.revision;
-          $('revChip').textContent = 'Sync Rev: ' + State.revision;
-        }
-        await this.loadAttendance();
-        this.renderStudents();
-        this.renderDashboard();
-        this.renderHistory();
-        this.renderPP5();
-      } catch (e) {
-        showMsg('attMsg', 'โหลดข้อมูลออนไลน์ไม่สำเร็จ: ' + e.message, 'err');
-      }
-    },
-
-    switchMockRole(role) {
-      if (role === 'admin') {
-        State.user = { email: 'admin@school.local', name: 'ผู้ดูแลระบบ', role: 'admin', classes: [] };
-      } else if (role === 'teacher') {
-        State.user = { email: 'teacher@school.local', name: 'ครูประจำชั้น ป.1', role: 'teacher', classes: ['ป.1'] };
-      } else {
-        State.user = { email: 'director@school.local', name: 'ผู้บริหาร (ดูอย่างเดียว)', role: 'director', classes: [] };
-      }
-      $('userChip').textContent = `${State.user.name} (${State.user.role})`;
-      this.loadAttendance();
-      this.renderPP5();
-    },
-
-    syncClassSelects() {
-      ['attClass', 'histClass', 'studClassFilter', 'pp5Class'].forEach(id => {
-        const el = $(id);
-        if (!el) return;
-        const prev = el.value;
-        el.innerHTML = '';
-        if (id === 'histClass' || id === 'studClassFilter') {
-          el.innerHTML = '<option value="">ทุกชั้น</option>';
-        }
-        State.classes.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          el.appendChild(opt);
-        });
-        if (prev && State.classes.includes(prev)) el.value = prev;
-        else if (id === 'attClass' || id === 'pp5Class') el.value = State.classes.includes('ป.1') ? 'ป.1' : State.classes[0];
-      });
-      const subSel = $('pp5Subject');
-      if (subSel && subSel.options.length === 0) {
-        DEFAULT_APP_CONFIG.SUBJECTS.forEach(s => {
-          const opt = document.createElement('option');
-          opt.value = s.code;
-          opt.textContent = `${s.code} ${s.name} (${s.hours} ชม.)`;
-          subSel.appendChild(opt);
-        });
-      }
-    },
-
-    syncMonthSelect() {
-      const el = $('dashMonth');
-      if (!el) return;
-      el.innerHTML = '<option value="ALL">ทุกเดือนที่มีข้อมูล</option>';
-      DEFAULT_APP_CONFIG.MONTH_TABS.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.m;
-        opt.textContent = m.label;
-        el.appendChild(opt);
-      });
-    },
-
-    // --- 1. Attendance ---
-    loadAttendance() {
-      const dateStr = $('attDate').value || '2026-06-15';
-      const cls = $('attClass').value;
-      $('attThaiDateLabel').textContent = toThaiDateStr(dateStr);
-      const listEl = $('attList');
-      const students = State.students.filter(s => s.className === cls);
-      const editable = canEditClass(cls);
-
-      if (!students.length) {
-        listEl.innerHTML = '<p style="color:#64748b;">ไม่พบนักเรียนในชั้น ' + cls + '</p>';
-        return;
-      }
-
-      listEl.innerHTML = students.map(s => {
-        const key = `${dateStr}|${s.rowIndex}`;
-        const cur = State.attendance[key] || '';
-        const btns = [
-          { sym: '/', label: '/ มา', clsName: 'active-present' },
-          { sym: 'ล', label: 'ล ลา', clsName: 'active-leave' },
-          { sym: 'ข', label: 'ข ขาด', clsName: 'active-absent' },
-          { sym: 'ป', label: 'ป ป่วย', clsName: 'active-sick' }
-        ].map(b => {
-          const active = cur === b.sym ? b.clsName : '';
-          return `<button type="button" class="st-btn ${active}" ${editable ? '' : 'disabled'} onclick="App.setAttStatus(${s.rowIndex}, '${b.sym}')">${b.label}</button>`;
-        }).join('');
-        return `<div class="att-row">
-          <div><b>${s.no}. ${s.prefix}${s.firstName} ${s.lastName}</b> <small style="color:#64748b;">(${s.className})</small></div>
-          <div class="att-btns">${btns}</div>
-        </div>`;
-      }).join('');
-    },
-
-    setAttStatus(rowIndex, sym) {
-      const dateStr = $('attDate').value;
-      const key = `${dateStr}|${rowIndex}`;
-      State.attendance[key] = State.attendance[key] === sym ? '' : sym;
-      this.loadAttendance();
-    },
-
-    markAllPresent() {
-      const cls = $('attClass').value;
-      if (!canEditClass(cls)) return showMsg('attMsg', 'ไม่มีสิทธิ์แก้ไขชั้น ' + cls, 'err');
-      const dateStr = $('attDate').value;
-      State.students.filter(s => s.className === cls).forEach(s => {
-        State.attendance[`${dateStr}|${s.rowIndex}`] = '/';
-      });
-      this.loadAttendance();
-      showMsg('attMsg', 'ตั้งสถานะ "มา (/)" ทั้งห้องแล้ว กรุณากดบันทึกทั้งห้อง', 'warn');
-    },
-
-    async saveAttendance() {
-      const dateStr = $('attDate').value;
-      const cls = $('attClass').value;
-      if (!canEditClass(cls)) return showMsg('attMsg', 'ไม่มีสิทธิ์บันทึกชั้น ' + cls, 'err');
-      const records = State.students.filter(s => s.className === cls).map(s => ({
-        rowIndex: s.rowIndex,
-        status: State.attendance[`${dateStr}|${s.rowIndex}`] || ''
-      }));
-      try {
-        if (!State.mockMode) {
-          const res = await apiCall('saveAttendance', { date: dateStr, className: cls, records, clientRevision: State.revision });
-          if (res.conflict) return showMsg('attMsg', res.error, 'err');
-          State.revision = res.revision;
-        } else {
-          State.revision++;
-        }
-        $('revChip').textContent = 'Sync Rev: ' + State.revision;
-        showMsg('attMsg', `บันทึกแล้ว (${cls} วันที่ ${toThaiDateStr(dateStr)}) จำนวน ${records.length} คน`, 'ok');
-        this.renderDashboard();
-      } catch (err) {
-        showMsg('attMsg', err.message, 'err');
-      }
-    },
-
-    // --- 2. Dashboard ---
-    renderDashboard() {
-      const mFilter = $('dashMonth').value;
-      const fromD = $('dashFrom').value;
-      const toD = $('dashTo').value;
-      const datesSet = new Set();
-      Object.keys(State.attendance).forEach(k => {
-        const d = k.split('|')[0];
-        if (!State.attendance[k]) return;
-        if (mFilter && mFilter !== 'ALL' && d.slice(5, 7) !== mFilter) return;
-        if (fromD && d < fromD) return;
-        if (toD && d > toD) return;
-        datesSet.add(d);
-      });
-      const dates = Array.from(datesSet).sort();
-      if (!dates.length) {
-        $('dashSummary').innerHTML = '<p style="color:#64748b;">ยังไม่มีข้อมูลการเช็คชื่อในช่วงที่เลือก</p>';
-        return;
-      }
-      let html = '<table><thead><tr><th>วันที่ (พ.ศ.)</th><th>ชั้น</th><th class="r">มา (/)</th><th class="r">ลา (ล)</th><th class="r">ขาด (ข)</th><th class="r">ป่วย (ป)</th><th class="r">รวม</th><th class="r">% มาเรียน</th></tr></thead><tbody>';
-      dates.forEach(d => {
-        const tot = { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 };
-        State.classes.forEach(cls => {
-          const marks = State.students.filter(s => s.className === cls).map(s => State.attendance[`${d}|${s.rowIndex}`] || '');
-          const sum = window.PP5Engine.calcAttendanceSummary(marks);
-          if (sum.total > 0) {
-            tot['/'] += sum.present; tot['ล'] += sum.leave; tot['ข'] += sum.absent; tot['ป'] += sum.sick;
-            html += `<tr><td>${toThaiDateStr(d)}</td><td>${cls}</td><td class="r">${sum.present}</td><td class="r">${sum.leave}</td><td class="r">${sum.absent}</td><td class="r">${sum.sick}</td><td class="r">${sum.total}</td><td class="r">${sum.percent.toFixed(2)}%</td></tr>`;
-          }
-        });
-        const allSum = tot['/'] + tot['ล'] + tot['ข'] + tot['ป'];
-        const allPct = allSum > 0 ? window.PP5Engine.roundExcel((tot['/'] / allSum) * 100, 2) : 0;
-        html += `<tr style="background:#eff6ff; font-weight:700;"><td>${toThaiDateStr(d)}</td><td>รวมทั้งโรงเรียน</td><td class="r">${tot['/']}</td><td class="r">${tot['ล']}</td><td class="r">${tot['ข']}</td><td class="r">${tot['ป']}</td><td class="r">${allSum}</td><td class="r">${allPct.toFixed(2)}%</td></tr>`;
-      });
-      html += '</tbody></table>';
-      $('dashSummary').innerHTML = html;
-    },
-
-    // --- 3. History ---
-    renderHistory() {
-      const cls = $('histClass').value;
-      const q = ($('histSearch').value || '').toLowerCase();
-      const term = $('histTerm').value;
-      const list = State.students.filter(s =>
-        (!cls || s.className === cls) &&
-        (!q || (s.firstName + ' ' + s.lastName).toLowerCase().includes(q))
-      );
-      let html = `<p style="font-size:13px;color:#475569;">กำลังแสดงข้อมูล: <b>${term === 'current' ? 'เทอมปัจจุบัน' : 'เทอม 2/2568 (อ่านอย่างเดียว)'}</b></p>`;
-      html += '<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th class="r">มา (/)</th><th class="r">ลา (ล)</th><th class="r">ขาด (ข)</th><th class="r">ป่วย (ป)</th><th class="r">% มาเรียน</th></tr></thead><tbody>';
-      list.forEach(s => {
-        const marks = Object.keys(State.attendance)
-          .filter(k => k.endsWith('|' + s.rowIndex))
-          .map(k => State.attendance[k]);
-        const sum = window.PP5Engine.calcAttendanceSummary(marks);
-        html += `<tr><td>${s.no}</td><td>${s.prefix}${s.firstName} ${s.lastName}</td><td>${s.className}</td><td class="r">${sum.present}</td><td class="r">${sum.leave}</td><td class="r">${sum.absent}</td><td class="r">${sum.sick}</td><td class="r">${sum.percent.toFixed(2)}%</td></tr>`;
-      });
-      html += '</tbody></table>';
-      $('histTable').innerHTML = html;
-    },
-
-    // --- 4. Students ---
-    renderStudents() {
-      const cls = $('studClassFilter').value;
-      const q = ($('studSearch').value || '').toLowerCase();
-      const list = State.students.filter(s =>
-        (!cls || s.className === cls) &&
-        (!q || (s.firstName + ' ' + s.lastName + ' ' + s.nickname).toLowerCase().includes(q))
-      );
-      let html = '<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th>ชื่อเล่น</th><th>ผู้ปกครอง</th><th>จัดการ</th></tr></thead><tbody>';
-      list.forEach(s => {
-        html += `<tr><td>${s.no}</td><td>${s.prefix}${s.firstName} ${s.lastName}</td><td>${s.className}</td><td>${s.nickname}</td><td>${s.guardianName}</td>
-          <td><button class="btn btn-sm btn-sec" onclick="App.openStudentModal(${s.rowIndex})">ดู/แก้ไข</button></td></tr>`;
-      });
-      html += '</tbody></table>';
-      $('studTable').innerHTML = html;
-    },
-
-    openStudentModal(rowIndex) {
-      State.editingStudentRow = rowIndex || null;
-      const s = rowIndex ? State.students.find(x => x.rowIndex === rowIndex) : {};
-      $('studFormGrid').innerHTML = DEFAULT_APP_CONFIG.STUDENT_SCHEMA.map(([key, label]) =>
-        `<div><label>${label}</label><input id="sf_${key}" value="${(s[key] || '').replace(/"/g, '&quot;')}"></div>`
-      ).join('');
-      $('studModal').classList.add('open');
-    },
-
-    closeStudentModal() { $('studModal').classList.remove('open'); },
-
-    saveStudent() {
-      if (State.user.role === 'director') return alert('ผู้บริหารดูอย่างเดียว ไม่สามารถแก้ไขได้');
-      const obj = {};
-      DEFAULT_APP_CONFIG.STUDENT_SCHEMA.forEach(([key]) => {
-        obj[key] = ($('sf_' + key).value || '').trim();
-      });
-      if (!obj.firstName || !obj.lastName || !obj.className) {
-        return alert('กรุณากรอก ชื่อ, นามสกุล และ ชั้น ให้ครบ');
-      }
-      if (State.editingStudentRow) {
-        const idx = State.students.findIndex(x => x.rowIndex === State.editingStudentRow);
-        if (idx >= 0) State.students[idx] = Object.assign({}, State.students[idx], obj);
-      } else {
-        const dup = State.students.find(x =>
-          (obj.citizenId && x.citizenId === obj.citizenId) ||
-          (x.firstName === obj.firstName && x.lastName === obj.lastName && x.className === obj.className)
-        );
-        if (dup) return alert('พบข้อมูลนักเรียนซ้ำในระบบ');
-        obj.no = obj.no || String(State.students.length + 1);
-        obj.rowIndex = 6 + State.students.length + 1;
-        State.students.push(obj);
-      }
-      this.closeStudentModal();
-      this.renderStudents();
-      this.loadAttendance();
-    },
-
-    // --- 5. PP5 / PP6 ---
-    renderPP5() {
-      const year = $('pp5Year').value || '2569';
-      const term = $('pp5Term').value || '1';
-      const cls = $('pp5Class').value || 'ป.1';
-      const isKG = cls.startsWith('อ.');
-      $('pp5SubjectWrap').style.display = isKG ? 'none' : 'block';
-      const students = State.students.filter(s => s.className === cls);
-      const editable = canEditClass(cls);
-      const subj = $('pp5Subject').value;
-      const lockKey = `${year}|${term}|${cls}|${isKG ? 'KG' : subj}`;
-      const isLocked = !!State.pp5Locks[lockKey];
-
-      if (isLocked) showMsg('pp5Msg', 'ผลการเรียนชุดนี้ถูกล็อกแล้ว (อ่านอย่างเดียว)', 'warn');
-      else if (isKG && cls !== 'อ.2') showMsg('pp5Msg', `หมายเหตุ: ${cls} ใช้โครงสร้างเดียวกับ อ.2 (ไม่มีไฟล์ต้นฉบับอ้างอิงเฉพาะชั้น)`, 'warn');
-      else $('pp5Msg').className = 'msg';
-
-      const canWrite = editable && !isLocked;
-
-      if (isKG) {
-        const domains = ['ด้านร่างกาย', 'ด้านอารมณ์', 'ด้านสังคม', 'ด้านสติปัญญา'];
-        let html = '<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th>' + domains.map(d => `<th>${d} (1-3)</th>`).join('') + '<th>สรุประดับ (MODE/MAX)</th></tr></thead><tbody>';
-        students.forEach(s => {
-          const k = `${year}|${term}|${cls}|${s.no}`;
-          const vals = State.pp5KG[k] || [3, 3, 3, 3];
-          const sum = window.PP5Engine.calcKindergartenStandard(vals);
-          html += `<tr><td>${s.no}</td><td>${s.prefix}${s.firstName} ${s.lastName}</td>` +
-            domains.map((_, di) => `<td><input type="number" min="1" max="3" step="1" ${canWrite ? '' : 'disabled'} value="${vals[di] ?? ''}" onchange="App.updateKGScore('${k}', ${di}, this.value)"></td>`).join('') +
-            `<td class="c"><b>${sum.level} (${sum.label})</b></td></tr>`;
-        });
-        html += '</tbody></table>';
-        $('pp5Workspace').innerHTML = html;
-      } else {
-        const fMax = [10, 10, 10, 10, 10, 10, 10];
-        let html = '<table><thead><tr><th>ที่</th><th>ชื่อ-สกุล</th>';
-        for (let i = 1; i <= 7; i++) html += `<th>บท${i}<br><small>(10)</small></th>`;
-        html += '<th>ระหว่างภาค<br><small>(70)</small></th><th>ปลายภาค<br><small>(30)</small></th><th>รวม<br><small>(100)</small></th><th>ร้อยละ</th><th>เกรด</th></tr></thead><tbody>';
-
-        students.forEach(s => {
-          const k = `${year}|${term}|${cls}|${subj}|${s.no}`;
-          const rec = State.pp5Scores[k] || { formative: [0, 0, 0, 0, 0, 0, 0], finalScore: 0 };
-          const res = window.PP5Engine.calcPrimarySubjectTerm(rec.formative, fMax, 70, rec.finalScore, 30);
-          html += `<tr><td>${s.no}</td><td>${s.prefix}${s.firstName} ${s.lastName}</td>`;
-          for (let i = 0; i < 7; i++) {
-            const v = rec.formative[i] ?? '';
-            html += `<td><input type="number" min="0" max="10" step="0.5" style="width:58px;" ${canWrite ? '' : 'disabled'} value="${v}" onchange="App.updatePrimaryScore('${k}', ${i}, this.value)"></td>`;
-          }
-          html += `<td class="r">${res.formativeWeighted}</td>
-            <td><input type="number" min="0" max="30" step="0.5" style="width:62px;" ${canWrite ? '' : 'disabled'} value="${rec.finalScore}" onchange="App.updatePrimaryFinal('${k}', this.value)"></td>
-            <td class="r"><b>${res.termTotal}</b></td>
-            <td class="r">${res.termPercent}</td>
-            <td class="c"><b>${res.termGrade}</b></td></tr>`;
-        });
-        html += '</tbody></table>';
-        $('pp5Workspace').innerHTML = html;
-      }
-    },
-
-    updatePrimaryScore(k, idx, val) {
-      const n = val === '' ? '' : Number(val);
-      if (n !== '' && (isNaN(n) || n < 0 || n > 10)) return alert('คะแนนระหว่างภาคต้องอยู่ระหว่าง 0 - 10');
-      if (!State.pp5Scores[k]) State.pp5Scores[k] = { formative: [0, 0, 0, 0, 0, 0, 0], finalScore: 0 };
-      const oldV = State.pp5Scores[k].formative[idx];
-      State.pp5Scores[k].formative[idx] = n;
-      State.auditLogs.unshift({ ts: new Date().toLocaleString('th-TH'), user: State.user.email, key: k, field: `บท${idx + 1}`, oldVal: oldV, newVal: n });
-      this.renderPP5();
-    },
-
-    updatePrimaryFinal(k, val) {
-      const n = val === '' ? '' : Number(val);
-      if (n !== '' && (isNaN(n) || n < 0 || n > 30)) return alert('คะแนนปลายภาคต้องอยู่ระหว่าง 0 - 30');
-      if (!State.pp5Scores[k]) State.pp5Scores[k] = { formative: [0, 0, 0, 0, 0, 0, 0], finalScore: 0 };
-      const oldV = State.pp5Scores[k].finalScore;
-      State.pp5Scores[k].finalScore = n;
-      State.auditLogs.unshift({ ts: new Date().toLocaleString('th-TH'), user: State.user.email, key: k, field: 'ปลายภาค', oldVal: oldV, newVal: n });
-      this.renderPP5();
-    },
-
-    updateKGScore(k, idx, val) {
-      const n = val === '' ? '' : Number(val);
-      if (n !== '' && ![1, 2, 3].includes(n)) return alert('ระดับพัฒนาการอนุบาลต้องเป็น 1, 2 หรือ 3');
-      if (!State.pp5KG[k]) State.pp5KG[k] = [3, 3, 3, 3];
-      State.pp5KG[k][idx] = n;
-      this.renderPP5();
-    },
-
-    savePP5() {
-      showMsg('pp5Msg', 'บันทึกคะแนนและบันทึกลง Audit Log เรียบร้อยแล้ว', 'ok');
-    },
-
-    togglePP5Lock() {
-      if (State.user.role !== 'admin') return alert('เฉพาะผู้ดูแลระบบเท่านั้นที่ล็อก/ปลดล็อกได้');
-      const year = $('pp5Year').value, term = $('pp5Term').value, cls = $('pp5Class').value;
-      const isKG = cls.startsWith('อ.');
-      const lockKey = `${year}|${term}|${cls}|${isKG ? 'KG' : $('pp5Subject').value}`;
-      State.pp5Locks[lockKey] = !State.pp5Locks[lockKey];
-      this.renderPP5();
-    },
-
-    showAuditLog() {
-      const rows = State.auditLogs.slice(0, 50).map(l =>
-        `<tr><td>${l.ts}</td><td>${l.user}</td><td>${l.key}</td><td>${l.field}</td><td>${l.oldVal} → ${l.newVal}</td></tr>`
-      ).join('') || '<tr><td colspan="5" class="c">ยังไม่มีประวัติการแก้ไขคะแนน</td></tr>';
-      $('infoModalBody').innerHTML = `<h3>ประวัติการแก้ไขคะแนน (Audit Log)</h3><table><thead><tr><th>เวลา</th><th>ผู้แก้ไข</th><th>รายการ</th><th>ช่อง</th><th>เดิม → ใหม่</th></tr></thead><tbody>${rows}</tbody></table>`;
-      $('infoModal').classList.add('open');
-    },
-
-    openPP6Preview() {
-      const year = $('pp5Year').value, term = $('pp5Term').value, cls = $('pp5Class').value;
-      const students = State.students.filter(s => s.className === cls);
-      const missing = [];
-      if (!cls.startsWith('อ.')) {
-        students.forEach(s => {
-          DEFAULT_APP_CONFIG.SUBJECTS.forEach(sub => {
-            const rec = State.pp5Scores[`${year}|${term}|${cls}|${sub.code}|${s.no}`];
-            if (!rec || rec.finalScore === '') missing.push(`${s.prefix}${s.firstName} - ${sub.name}`);
-          });
-        });
-      }
-      if (missing.length > 0 && !confirm(`พบช่องคะแนนที่ยังกรอกไม่ครบ ${missing.length} รายการ (ตัวอย่าง: ${missing.slice(0, 3).join(', ')}) — ในโหมดจริงระบบจะบล็อกการพิมพ์จนกว่าจะครบ ต้องการดูตัวอย่างหน้าจอหรือไม่?`)) {
-        return;
-      }
-      const s0 = students[0];
-      if (!s0) return;
-      const grades = DEFAULT_APP_CONFIG.SUBJECTS.map(sub => {
-        const rec = State.pp5Scores[`${year}|${term}|${cls}|${sub.code}|${s0.no}`] || { formative: [7, 7, 7, 7, 7, 7, 7], finalScore: 20 };
-        const r = window.PP5Engine.calcPrimarySubjectTerm(rec.formative, [10, 10, 10, 10, 10, 10, 10], 70, rec.finalScore, 30);
-        return { sub, res: r };
-      });
-      const gpa = window.PP5Engine.calcWeightedGPA(grades.map(g => g.res.termGrade), grades.map(g => g.sub.hours));
-      $('infoModalBody').innerHTML = `
-        <h3 class="c">แบบรายงานผลการพัฒนาคุณภาพผู้เรียน (ปพ.6)</h3>
-        <p class="c">ชั้น ${cls} ภาคเรียนที่ ${term} ปีการศึกษา ${year}<br>ชื่อ-สกุล: <b>${s0.prefix}${s0.firstName} ${s0.lastName}</b> (เลขที่ ${s0.no})</p>
-        <table><thead><tr><th>รหัสวิชา</th><th>รายวิชา</th><th class="r">เวลาเรียน</th><th class="r">คะแนนรวม</th><th class="r">เกรด</th></tr></thead>
-        <tbody>${grades.map(g => `<tr><td>${g.sub.code}</td><td>${g.sub.name}</td><td class="r">${g.sub.hours}</td><td class="r">${g.res.termTotal}</td><td class="c"><b>${g.res.termGrade}</b></td></tr>`).join('')}</tbody></table>
-        <p class="r" style="margin-top:10px;"><b>ผลการเรียนเฉลี่ย (GPA): ${gpa.toFixed(2)}</b></p>`;
-      $('infoModal').classList.add('open');
-    },
-
-    // --- 6. Templates & PDF ---
-    async inspectTemplateFile(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      if (typeof window.JSZip === 'undefined') {
-        return showMsg('tplMsg', 'ไม่พบไลบรารี JSZip (กรุณาเชื่อมต่ออินเทอร์เน็ต)', 'err');
-      }
-      const buf = await file.arrayBuffer();
-      const zip = await window.JSZip.loadAsync(buf);
-      // Read XML strings synchronously using JSZip async
-      const syncZip = { files: {}, file: (n) => syncZip.files[n] || null };
-      for (const name of Object.keys(zip.files)) {
-        if (!zip.files[name].dir && /\.(xml|rels)$/i.test(name)) {
-          const txt = await zip.files[name].async('string');
-          syncZip.files[name] = { asText: () => txt };
-        }
-      }
-      const info = window.XlsxTemplateEngine.inspectXlsxTemplate(syncZip);
-      State.templateZip = zip;
-      State.templateFileName = file.name;
-      State.templateInspect = info;
-
-      $('tplInspectOut').innerHTML = `
-        <p><b>ไฟล์:</b> ${file.name} | <b>จำนวนชีต:</b> ${info.sheets.length} | <b>Placeholders ที่พบ:</b> ${info.placeholders.length}</p>
-        <table><thead><tr><th>ฟิลด์ข้อมูล</th><th>ตำแหน่ง/Placeholder ในแม่แบบ</th></tr></thead>
-        <tbody>${(info.placeholders.length ? info.placeholders : ['{{school_name}}', '{{academic_year}}', '{{student_name}}']).map(p => `<tr><td>${p.replace(/[{}]/g, '')}</td><td><code>${p}</code></td></tr>`).join('')}</tbody></table>`;
-      if (info.existingErrors.length) {
-        showMsg('tplMsg', 'คำเตือน: พบ Error ในแม่แบบ: ' + info.existingErrors.map(e => `${e.file}:${e.error}`).join(', '), 'warn');
-      } else {
-        showMsg('tplMsg', 'ตรวจสอบแม่แบบสำเร็จ ไม่พบ Error ของสูตร', 'ok');
-      }
-    },
-
-    async generateFilledXlsx() {
-      if (!State.templateZip) return showMsg('tplMsg', 'กรุณาแนบไฟล์แม่แบบ .xlsx ก่อน', 'err');
-      // Build sync wrapper for XlsxTemplateEngine
-      const syncZip = {
-        files: {},
-        file: (n, val) => {
-          if (val !== undefined) {
-            State.templateZip.file(n, val);
-            syncZip.files[n] = { asText: () => val };
-          }
-          return syncZip.files[n] || null;
-        }
-      };
-      for (const name of Object.keys(State.templateZip.files)) {
-        if (!State.templateZip.files[name].dir && /\.(xml|rels)$/i.test(name)) {
-          const txt = await State.templateZip.files[name].async('string');
-          syncZip.files[name] = { asText: () => txt };
-        }
-      }
-      window.XlsxTemplateEngine.fillXlsxTemplate(syncZip, {
-        school_name: 'โรงเรียนบ้านถิ่นสำราญ',
-        academic_year: $('cfgYear').value || '2569'
-      }, {});
-      const errs = window.XlsxTemplateEngine.scanXlsxForErrors(syncZip);
-      if (errs.length > 0) {
-        return showMsg('tplMsg', 'บล็อกการดาวน์โหลด! พบ Error ในสูตร: ' + errs.map(e => `${e.sheetFile} ${e.cell}: ${e.error}`).join(', '), 'err');
-      }
-      const blob = await State.templateZip.generateAsync({ type: 'blob' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'filled_' + State.templateFileName;
-      a.click();
-      showMsg('tplMsg', 'สร้างและดาวน์โหลดไฟล์ .xlsx สำเร็จ (สแกนผ่าน 0 Error)', 'ok');
-    },
-
-    printCurrentPP6() {
-      this.openPP6Preview();
-    },
-
-    // --- 7. Settings ---
-    async saveConfig() {
-      const classes = ($('cfgClasses').value || '').split(',').map(s => s.trim()).filter(Boolean);
-      if (classes.length) {
-        State.classes = classes;
-        this.syncClassSelects();
-      }
-      State.apiUrl = ($('cfgApiUrl').value || '').trim();
-      const cid = ($('cfgClientId') ? $('cfgClientId').value : '').trim();
-      if (cid) localStorage.setItem('ATT_GOOGLE_CLIENT_ID', cid);
-
-      if (!State.mockMode && State.token) {
-        try {
-          await apiCall('saveTermConfig', {
-            config: {
-              academicYear: $('cfgYear').value,
-              term: $('cfgTerm').value,
-              startDate: $('cfgStart').value,
-              endDate: $('cfgEnd').value,
-              holidays: ($('cfgHolidays').value || '').split(',').map(s => s.trim()).filter(Boolean),
-              classes: State.classes
-            }
-          });
-          showMsg('cfgMsg', 'บันทึกการตั้งค่าเทอมลง Google Sheet เรียบร้อยแล้ว!', 'ok');
-          return;
-        } catch (err) {
-          return showMsg('cfgMsg', 'บันทึกไม่สำเร็จ: ' + err.message, 'err');
-        }
-      }
-      showMsg('cfgMsg', 'บันทึกการตั้งค่าเรียบร้อยแล้ว (รองรับชั้น: ' + State.classes.join(', ') + ')', 'ok');
-    },
-
-    async testApiConnection() {
-      const url = ($('cfgApiUrl').value || '').trim() || State.apiUrl;
-      if (!url) return showMsg('cfgMsg', 'กรุณาใส่ Web App URL ก่อน', 'err');
-      try {
-        const resp = await fetch(url + '?action=ping');
-        const data = await resp.json();
-        if (data && data.ok) {
-          showMsg('cfgMsg', 'เชื่อมต่อ Google Apps Script สำเร็จ! (Timezone: ' + (data.tz || 'Asia/Bangkok') + ', เวลาเซิร์ฟเวอร์: ' + data.time + ')', 'ok');
-        } else {
-          showMsg('cfgMsg', 'เชื่อมต่อได้แต่ตอบกลับผิดพลาด: ' + JSON.stringify(data), 'warn');
-        }
-      } catch (err) {
-        showMsg('cfgMsg', 'เชื่อมต่อไม่สำเร็จ: ' + err.message, 'err');
-      }
-    },
-
-    async ensureMonthTab() {
-      if (!State.mockMode && State.token) {
-        try {
-          const ym = ($('attDate').value || '').slice(0, 7);
-          const res = await apiCall('ensureMonthTab', { yearMonth: ym });
-          return showMsg('cfgMsg', res.created ? ('สร้างแท็บเดือน ' + res.tabName + ' สำเร็จ') : ('แท็บเดือน ' + (res.tabName || '') + ' มีอยู่แล้ว (ไม่สร้างซ้ำ)'), 'ok');
-        } catch (e) {
-          return showMsg('cfgMsg', e.message, 'err');
-        }
-      }
-      showMsg('cfgMsg', 'ตรวจสอบ/สร้างแท็บเดือนปัจจุบันเรียบร้อย (Idempotent ไม่สร้างซ้ำ)', 'ok');
-    },
-
-    async closeTerm() {
-      if (!confirm('ยืนยันปิดเทอม? ระบบจะเก็บไฟล์เทอมนี้เข้าโฟลเดอร์ Drive และสร้างไฟล์เทอมใหม่พร้อมยกรายชื่อนักเรียน')) return;
-      if (!State.mockMode && State.token) {
-        try {
-          const res = await apiCall('closeTerm', { nextAcademicYear: $('cfgYear').value, nextTerm: $('cfgTerm').value === '1' ? '2' : '1' });
-          return showMsg('cfgMsg', res.message || 'ปิดเทอมสำเร็จ', 'ok');
-        } catch (e) {
-          return showMsg('cfgMsg', e.message, 'err');
-        }
-      }
-      showMsg('cfgMsg', 'ปิดเทอมสำเร็จ (ในโหมดทดสอบจำลองการย้ายไฟล์เข้า Drive และยกรายชื่อนักเรียน ' + State.students.length + ' คน)', 'ok');
-    }
-  };
-
-  window.App = App;
-  document.addEventListener('DOMContentLoaded', () => App.init());
-})();
-
-</script>
+<script src="https://accounts.google.com/gsi/client" async onload="initGoogle()"></script>
 </body>
 </html>
