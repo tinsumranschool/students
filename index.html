@@ -25,6 +25,7 @@
   --abs:#c5283d;--abs-bg:rgba(197,40,61,.09);
   --late:#5e3fb3;--late-bg:rgba(94,63,179,.09);
   --lv:#0c6e87;--lv-bg:rgba(12,110,135,.09);
+  --sick:#b0307a;--sick-bg:rgba(176,48,122,.09);
   --warn:#9a5c10;--warn-bg:rgba(154,92,16,.09);
   --radius:12px;--radius-sm:8px;
   color-scheme:light;
@@ -39,6 +40,7 @@ body.dark-mode{
   --abs:#f27780;--abs-bg:rgba(242,119,128,.1);
   --late:#b3a4ff;--late-bg:rgba(179,164,255,.1);
   --lv:#5fc4d3;--lv-bg:rgba(95,196,211,.1);
+  --sick:#f08cc3;--sick-bg:rgba(240,140,195,.1);
   --warn:#d9a65a;--warn-bg:rgba(217,166,90,.1);
   color-scheme:dark;
 }
@@ -111,7 +113,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 .ch h2{font-size:15px;font-weight:700}
 
 /* ===== STATS GRID ===== */
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
 .stat{padding:14px 16px;margin:0;display:flex;align-items:center;gap:11px;min-width:0;border-radius:var(--radius)}
 .stat i{width:36px;height:36px;border-radius:10px;background:var(--ci-bg,var(--ok-bg));color:var(--ci,var(--ok));display:grid;place-items:center;font-size:18px;flex-shrink:0}
 .stat small{display:block;color:var(--light);font-weight:600;font-size:12px;margin-bottom:1px}
@@ -122,6 +124,7 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 .stat.c-abs{--ci:var(--abs);--ci-bg:var(--abs-bg)}
 .stat.c-late{--ci:var(--late);--ci-bg:var(--late-bg)}
 .stat.c-lv{--ci:var(--lv);--ci-bg:var(--lv-bg)}
+.stat.c-sick{--ci:var(--sick);--ci-bg:var(--sick-bg)}
 
 /* ===== TABLE ===== */
 .tw{overflow-x:auto}
@@ -138,10 +141,11 @@ tr.clk{cursor:pointer}
 .abs{--c:var(--abs);--cb:var(--abs-bg)}
 .late{--c:var(--late);--cb:var(--late-bg)}
 .lv{--c:var(--lv);--cb:var(--lv-bg)}
+.sick{--c:var(--sick);--cb:var(--sick-bg)}
 .none{--c:var(--warn);--cb:var(--warn-bg)}
 .all{--c:var(--primary);--cb:var(--primary-soft)}
-td.ok,td.abs,td.late,td.lv,td.none{font-weight:600}
-td.ok{color:var(--ok)}td.abs{color:var(--abs)}td.late{color:var(--late)}td.lv{color:var(--lv)}td.none{color:var(--warn)}
+td.ok,td.abs,td.late,td.lv,td.sick,td.none{font-weight:600}
+td.ok{color:var(--ok)}td.abs{color:var(--abs)}td.late{color:var(--late)}td.lv{color:var(--lv)}td.sick{color:var(--sick)}td.none{color:var(--warn)}
 .grid th,.grid td{padding:5px 7px;font-size:12.5px}
 .foot{padding:9px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
@@ -185,7 +189,7 @@ td.ok{color:var(--ok)}td.abs{color:var(--abs)}td.late{color:var(--late)}td.lv{co
 .nm{flex:1;min-width:0;font-size:14px}
 .seg{display:flex;gap:5px}
 .sg{min-width:48px;min-height:36px;border:1px solid var(--line2);background:none;border-radius:8px;padding:3px 10px;color:var(--light);font-weight:700;font-size:13px;transition:all .15s}
-.sg.ok{--c:var(--ok);--cb:var(--ok-bg)}.sg.abs{--c:var(--abs);--cb:var(--abs-bg)}.sg.late{--c:var(--late);--cb:var(--late-bg)}.sg.lv{--c:var(--lv);--cb:var(--lv-bg)}
+.sg.ok{--c:var(--ok);--cb:var(--ok-bg)}.sg.abs{--c:var(--abs);--cb:var(--abs-bg)}.sg.late{--c:var(--late);--cb:var(--late-bg)}.sg.lv{--c:var(--lv);--cb:var(--lv-bg)}.sg.sick{--c:var(--sick);--cb:var(--sick-bg)}
 .sg.on{background:var(--cb);border-color:var(--c);color:var(--c);font-weight:700}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:9px 13px;margin-bottom:12px}
 .fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--light)}
@@ -227,14 +231,14 @@ td.ok{color:var(--ok)}td.abs{color:var(--abs)}td.late{color:var(--late)}td.lv{co
 }
 
 /* ===== ตารางประวัติ: ตรึงซ้าย-ขวา เลื่อนเฉพาะวันที่ ===== */
-#hT{--w1:40px;--w2:160px;--w3:52px;--wn:44px;--wp:56px;--wd:34px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(var(--w1) + var(--w2) + var(--w3) + var(--wn)*4 + var(--wp) + var(--wd)*var(--n,0))}
+#hT{--w1:40px;--w2:160px;--w3:52px;--wn:44px;--wp:56px;--wd:34px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(var(--w1) + var(--w2) + var(--w3) + var(--wn)*5 + var(--wp) + var(--wd)*var(--n,0))}
 #hT th,#hT td{overflow:hidden;padding-left:2px;padding-right:2px;background:var(--card);border-bottom:1px solid var(--line)}
 #hT col.c1{width:var(--w1)}#hT col.c2{width:var(--w2)}#hT col.c3{width:var(--w3)}#hT col.cn{width:var(--wn)}#hT col.cp{width:var(--wp)}
 #hT .f{position:sticky;z-index:1}
 #hT thead .f{z-index:3}
 #hT .l1{left:0}#hT .l2{left:var(--w1);padding-left:6px}#hT .l3{left:calc(var(--w1) + var(--w2))}
-#hT .r1{right:calc(var(--wp) + var(--wn)*3)}
-#hT .r2{right:calc(var(--wp) + var(--wn)*2)}#hT .r3{right:calc(var(--wp) + var(--wn))}#hT .r4{right:var(--wp)}#hT .r5{right:0}
+#hT .r1{right:calc(var(--wp) + var(--wn)*4)}
+#hT .r2{right:calc(var(--wp) + var(--wn)*3)}#hT .r3{right:calc(var(--wp) + var(--wn)*2)}#hT .r4{right:calc(var(--wp) + var(--wn))}#hT .r5{right:var(--wp)}#hT .r6{right:0}
 #hT .l2{text-overflow:ellipsis}
 #hT .empty{padding:28px 16px}
 @media(max-width:640px){
@@ -263,6 +267,7 @@ try{const t=localStorage.getItem('attTheme');if(t==='dark')document.body.classLi
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-sick" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
 <symbol id="i-leave" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
 <symbol id="i-checkin" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 2h6v4H9zM8.5 14l2.5 2.5 4.5-5"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -366,9 +371,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MFULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const th=iso=>{const[y,m,d]=iso.split('-').map(Number);return `${d} ${MFULL[m-1]} ${y+543}`};
-const ST={'ม':['มาเรียน','ok','มา'],'ส':['มาสาย','late','สาย'],'ข':['ไม่มาเรียน','abs','ขาด'],'ล':['ลา','lv','ลา']};
-const KEY={'ม':'present','ส':'late','ข':'absent','ล':'leave','':'clear'};
-const UNKEY={present:'ม',late:'ส',absent:'ข',leave:'ล',clear:''};
+const ST={'ม':['มาเรียน','ok','มา'],'ส':['มาสาย','late','สาย'],'ข':['ไม่มาเรียน','abs','ขาด'],'ล':['ลา','lv','ลา'],'ป':['ป่วย','sick','ป่วย']};
+const KEY={'ม':'present','ส':'late','ข':'absent','ล':'leave','ป':'sick','':'clear'};
+const UNKEY={present:'ม',late:'ส',absent:'ข',leave:'ล',sick:'ป',clear:''};
 const todayTH=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
 const isWeekend=iso=>[0,6].includes(new Date(iso+'T00:00:00Z').getUTCDay());
 const spin='<div class="empty"><div class="spinner"></div>กำลังโหลดข้อมูล…</div>';
@@ -485,7 +490,7 @@ function renderHome(){
     $('#homeBody').innerHTML=`<div class="card empty" style="margin-top:8px">${esc(d.reason)}</div>`;return;
   }
   const future=!!d.future;
-  const L=dayList(),n=L.length,count=a=>{const c={ม:0,ส:0,ข:0,ล:0,'':0};a.forEach(x=>c[x.s]++);return c},c=count(L);
+  const L=dayList(),n=L.length,count=a=>{const c={ม:0,ส:0,ข:0,ล:0,ป:0,'':0};a.forEach(x=>c[x.s]++);return c},c=count(L);
   const pc=v=>n?(v/n*100).toFixed(1)+'%':'0%';
   const stat=(cls,ic,lbl,v,p)=>`<div class="card stat ${cls}"><i><svg class="ic"><use href="#i-${ic}"/></svg></i><div><small>${lbl}</small><b>${v.toLocaleString()}</b><em>${p}</em></div></div>`;
   const by={};L.forEach(x=>(by[x.cls]??=[]).push(x));
@@ -497,7 +502,7 @@ function renderHome(){
     const came=x['ม']+x['ส'],pct=tot?Math.round(came/tot*100):0;
     const rest=!S.picked&&isWeekend(d.date);
     const pctStr=rest&&x['']===tot?'-':x['']>0?`<span class="st none">${x['']} ยัง</span>`:`<span style="color:var(--ok);font-weight:600">${pct}%</span>`;
-    return `<tr class="clk" data-c="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${tot}</td>${num(x['ม'],'ok')}${num(x['ส'],'late')}${num(x['ข'],'abs')}${num(x['ล'],'lv')}<td>${pctStr}</td></tr>`;
+    return `<tr class="clk" data-c="${esc(k)}"><td class="l"><b>${esc(k)}</b></td><td>${tot}</td>${num(x['ม'],'ok')}${num(x['ส'],'late')}${num(x['ข'],'abs')}${num(x['ล'],'lv')}${num(x['ป'],'sick')}<td>${pctStr}</td></tr>`;
   }).join('');
 
   /* แถวสรุปท้ายตาราง: รวม / ชาย / หญิง (ดูเพศจากคำนำหน้าชื่อ) */
@@ -505,7 +510,7 @@ function renderHome(){
   const isFem=x=>/^(ด\.ญ\.|น\.ส\.|นาง|เด็กหญิง)/.test(String(x.name).trim());
   const foot=(cls,label,a)=>{
     const x=count(a),t=a.length,p=t&&x['']<t?Math.round((x['ม']+x['ส'])/t*100)+'%':'-';
-    return `<tr class="${cls}"><td class="l">${label}</td><td>${t}</td>${num(x['ม'],'ok')}${num(x['ส'],'late')}${num(x['ข'],'abs')}${num(x['ล'],'lv')}<td>${p}</td></tr>`;
+    return `<tr class="${cls}"><td class="l">${label}</td><td>${t}</td>${num(x['ม'],'ok')}${num(x['ส'],'late')}${num(x['ข'],'abs')}${num(x['ล'],'lv')}${num(x['ป'],'sick')}<td>${p}</td></tr>`;
   };
   const other=L.filter(x=>!isMale(x)&&!isFem(x));
   const footRows=foot('sum-row','รวมทั้งหมด',L)+foot('gender-row','ชาย',L.filter(isMale))+foot('gender-row','หญิง',L.filter(isFem))+(other.length?foot('gender-row','ไม่ระบุเพศ',other):'');
@@ -517,13 +522,14 @@ function renderHome(){
       ${stat('c-abs','x','ขาดเรียน',c['ข'],pc(c['ข']))}
       ${stat('c-late','clock','มาสาย',c['ส'],pc(c['ส']))}
       ${stat('c-lv','leave','ลา',c['ล'],pc(c['ล']))}
+      ${stat('c-sick','sick','ป่วย',c['ป'],pc(c['ป']))}
     </div>
     <div class="card sum-card">
       <div class="ch" style="justify-content:center"><h2>สรุปรายชั้น</h2></div>
       <div class="tw">
         <table>
-          <thead><tr><th class="l">ชั้น</th><th>ทั้งหมด</th><th>มา</th><th>สาย</th><th>ขาด</th><th>ลา</th><th>% มา</th></tr></thead>
-          <tbody>${clsRows||'<tr><td colspan="7" class="empty">ยังไม่มีนักเรียน</td></tr>'}${footRows}</tbody>
+          <thead><tr><th class="l">ชั้น</th><th>ทั้งหมด</th><th>มา</th><th>สาย</th><th>ขาด</th><th>ลา</th><th>ป่วย</th><th>% มา</th></tr></thead>
+          <tbody>${clsRows||'<tr><td colspan="8" class="empty">ยังไม่มีนักเรียน</td></tr>'}${footRows}</tbody>
         </table>
       </div>
     </div>`;
@@ -533,11 +539,11 @@ $('#homeBody').addEventListener('click',e=>{
 });
 function openCls(cls){
   const L=dayList().filter(x=>x.cls===cls),none=L.filter(x=>!x.s).length;
-  const R=['ข','ส','ล'].flatMap(k=>L.filter(x=>x.s===k));
+  const R=['ข','ส','ล','ป'].flatMap(k=>L.filter(x=>x.s===k));
   $('#clsTitle').textContent=`ชั้น ${cls} – ${th(S.day.date)}`;
   $('#clsBody').innerHTML=(none?`<p class="hint">ยังไม่ได้เช็คชื่อ ${none} คน</p>`:'')+
     (R.map((x,i)=>`<div class="srow" style="flex-wrap:nowrap"><span class="no">${i+1}</span><span class="nm">${esc(x.name)}</span><span class="st ${ST[x.s][1]}">${ST[x.s][0]}</span></div>`).join('')||
-    (none===L.length?'':`<div class="empty">${none?'ยังไม่มีรายการ ขาด สาย ลา':'ไม่มีนักเรียนขาด สาย หรือลา'}</div>`));
+    (none===L.length?'':`<div class="empty">${none?'ยังไม่มีรายการ ขาด สาย ลา ป่วย':'ไม่มีนักเรียนขาด สาย ลา หรือป่วย'}</div>`));
   openM('#mCls');$('#clsBody').scrollTop=0;
 }
 
@@ -632,8 +638,8 @@ function loadHist(){
     S.month=d;drawTabs();drawHist();
   },e=>msg(esc(e.message)));
 }
-const cnt=r=>{const c={ม:0,ส:0,ข:0,ล:0};r.v.forEach(x=>{if(c[x]!==undefined)c[x]++});return c};
-const rate=c=>{const t=c['ม']+c['ส']+c['ข']+c['ล'];return t?((c['ม']+c['ส'])/t*100).toFixed(1):'-'};
+const cnt=r=>{const c={ม:0,ส:0,ข:0,ล:0,ป:0};r.v.forEach(x=>{if(c[x]!==undefined)c[x]++});return c};
+const rate=c=>{const t=c['ม']+c['ส']+c['ข']+c['ล']+c['ป'];return t?((c['ม']+c['ส'])/t*100).toFixed(1):'-'};
 function drawTabs(){
   const cs=[...new Set(S.month.rows.map(r=>r.cls))].sort(clsCmp);
   if(!cs.includes(S.histCls))S.histCls=cs[0]||'';
@@ -650,9 +656,9 @@ function drawHist(){
   const first=n=>String(n).trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|น\.ส\.|นาย|นาง)\s*/,'').split(/\s+/)[0];
   const end=(tag,v)=>v.map((x,i)=>`<${tag} class="f r${i+1}">${x}</${tag}>`).join('');
   $('#hT').style.setProperty('--n',m.days.length);
-  $('#hT').innerHTML='<colgroup><col class="c1"><col class="c2"><col class="c3">'+'<col>'.repeat(m.days.length)+'<col class="cn">'.repeat(4)+'<col class="cp"></colgroup>'+
-   '<thead><tr><th class="f l1">ที่</th><th class="l f l2">ชื่อ</th><th class="f l3">ชั้น</th>'+m.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+end('th',['มา','สาย','ขาด','ลา','%'])+'</tr></thead><tbody>'+
-   R.map(r=>{const c=cnt(r);return `<tr><td class="f l1">${no[r.id]}</td><td class="l f l2">${esc(first(r.name))}</td><td class="f l3">${esc(r.cls)}</td>${r.v.map(x=>`<td class="${ST[x]?ST[x][1]:''}">${esc(x)}</td>`).join('')}${end('td',[c['ม'],c['ส'],c['ข'],c['ล'],rate(c).replace('.0','')])}</tr>`}).join('')+'</tbody>';
+  $('#hT').innerHTML='<colgroup><col class="c1"><col class="c2"><col class="c3">'+'<col>'.repeat(m.days.length)+'<col class="cn">'.repeat(5)+'<col class="cp"></colgroup>'+
+   '<thead><tr><th class="f l1">ที่</th><th class="l f l2">ชื่อ</th><th class="f l3">ชั้น</th>'+m.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+end('th',['มา','สาย','ขาด','ลา','ป่วย','%'])+'</tr></thead><tbody>'+
+   R.map(r=>{const c=cnt(r);return `<tr><td class="f l1">${no[r.id]}</td><td class="l f l2">${esc(first(r.name))}</td><td class="f l3">${esc(r.cls)}</td>${r.v.map(x=>`<td class="${ST[x]?ST[x][1]:''}">${esc(x)}</td>`).join('')}${end('td',[c['ม'],c['ส'],c['ข'],c['ล'],c['ป'],rate(c).replace('.0','')])}</tr>`}).join('')+'</tbody>';
 }
 
 /* ---------- รายชื่อนักเรียน ---------- */
@@ -716,11 +722,11 @@ function drawRep(){
   const sc=$('#rS').value;
   const head=t=>`<div style="text-align:center"><img class="rl" src="${esc(LOGO_URL)}" alt="" onerror="this.remove()"><h2 style="margin:0">${esc(S.boot.config.school)}</h2><div>${esc(S.boot.config.agency)}</div><h3 style="margin:6px 0">${t}</h3><div>${title} (${daysRecorded} วัน)</div></div><br>`;
   const byCls={};m.rows.forEach(r=>(byCls[r.cls]??=[]).push(r));
-  const clsTable=k=>`<table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${byCls[k].map((r,i)=>{const c=cnt(r);return `<tr><td>${i+1}</td><td class="l">${esc(r.name)}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}</tbody></table>`;
+  const clsTable=k=>`<table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ป่วย</th><th>ร้อยละการมา</th></tr></thead><tbody>${byCls[k].map((r,i)=>{const c=cnt(r);return `<tr><td>${i+1}</td><td class="l">${esc(r.name)}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${c['ป']}</td><td>${rate(c)}</td></tr>`}).join('')}</tbody></table>`;
   let h='';
   if(sc==='*'){
-    const T={n:0,ม:0,ส:0,ข:0,ล:0};
-    h=head('รายงานสถิติการมาโรงเรียน ทั้งโรงเรียน')+`<table><thead><tr><th class="l">ชั้น</th><th>จำนวนนักเรียน</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${Object.keys(byCls).sort(clsCmp).map(k=>{const c={ม:0,ส:0,ข:0,ล:0};byCls[k].forEach(r=>{const x=cnt(r);for(const a in c)c[a]+=x[a]});T.n+=byCls[k].length;for(const a in c)T[a]+=c[a];return `<tr><td class="l">${esc(k)}</td><td>${byCls[k].length}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}<tr style="font-weight:700"><td class="l">รวมทั้งโรงเรียน</td><td>${T.n}</td><td>${T['ม']}</td><td>${T['ส']}</td><td>${T['ข']}</td><td>${T['ล']}</td><td>${rate(T)}</td></tr></tbody></table>`;
+    const T={n:0,ม:0,ส:0,ข:0,ล:0,ป:0};
+    h=head('รายงานสถิติการมาโรงเรียน ทั้งโรงเรียน')+`<table><thead><tr><th class="l">ชั้น</th><th>จำนวนนักเรียน</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ป่วย</th><th>ร้อยละการมา</th></tr></thead><tbody>${Object.keys(byCls).sort(clsCmp).map(k=>{const c={ม:0,ส:0,ข:0,ล:0,ป:0};byCls[k].forEach(r=>{const x=cnt(r);for(const a in c)c[a]+=x[a]});T.n+=byCls[k].length;for(const a in c)T[a]+=c[a];return `<tr><td class="l">${esc(k)}</td><td>${byCls[k].length}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${c['ป']}</td><td>${rate(c)}</td></tr>`}).join('')}<tr style="font-weight:700"><td class="l">รวมทั้งโรงเรียน</td><td>${T.n}</td><td>${T['ม']}</td><td>${T['ส']}</td><td>${T['ข']}</td><td>${T['ล']}</td><td>${T['ป']}</td><td>${rate(T)}</td></tr></tbody></table>`;
   }else if(sc==='**'){
     h=Object.keys(byCls).sort(clsCmp).map((k,i)=>`<div style="${i?'page-break-before:always;':''}">${head('รายงานสถิติการมาโรงเรียน ชั้น '+esc(k))}${clsTable(k)}</div>`).join('');
   }else h=head('รายงานสถิติการมาโรงเรียน ชั้น '+esc(sc))+clsTable(sc);
