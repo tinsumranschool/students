@@ -1,334 +1,391 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบบันทึกการมาเรียน</title>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ระบบบันทึกการมาโรงเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+:root{--navy:#0b3a8c;--blue:#1f6fe5;--sky:#e9f2ff;--ink:#14213d;--mut:#64748b;--line:#dbe6f5;--ok:#16a34a;--abs:#ea580c;--late:#7c3aed;--lv:#0891b2}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:960px;padding:12px;background:#f1f5f9;color:#0f172a;font-family:Sarabun,sans-serif;line-height:1.5}
-[hidden]{display:none!important}
-header,.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
-header{background:#1e3a8a;color:#fff}
-header h1{margin:0;font-size:19px} header a{color:#fff}
-nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-button,input,select{font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
-button{cursor:pointer;font-weight:600} button:disabled{opacity:.5;cursor:default}
-nav button{flex:1} .on,.main{background:#1e3a8a;color:#fff}
-input,select{width:100%} label{font-size:13px;font-weight:600;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding:8px 0}
-.marks{display:flex;gap:5px} .marks button{min-width:58px}
-.s0.sel{background:#047857;color:#fff}.s1.sel{background:#1d4ed8;color:#fff}.s2.sel{background:#b91c1c;color:#fff}.s3.sel{background:#b45309;color:#fff}
-.savebar{position:sticky;bottom:0;background:#fff;padding:10px 0;display:flex;gap:8px}.savebar button{flex:1}
-#msg{position:sticky;top:6px;z-index:5;padding:10px 12px;border-radius:8px;margin-bottom:10px;border:1px solid}
-#msg.ok{background:#ecfdf5;color:#065f46}#msg.err{background:#fef2f2;color:#991b1b}#msg.warn{background:#fffbeb;color:#92400e}
-.scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left} td.n,th.n{text-align:right}
+body{margin:0;font-family:Prompt,Sarabun,sans-serif;color:var(--ink);background:linear-gradient(#e8f1ff,#f6faff 40%);min-height:100vh;padding-bottom:90px}
+button,input,select{font:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:46px;height:46px;border-radius:50%;background:#fff3d6;display:grid;place-items:center;font-size:26px;flex:none;border:2px solid #f2c14e}
+.brand b{display:block;color:var(--navy);font-size:19px;line-height:1.1}.brand small{color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{border:0;background:#f1f6ff;border-radius:18px;padding:7px 14px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:12px;min-width:70px}
+nav button i{font-style:normal;font-size:20px}
+nav button.on{background:var(--blue);color:#fff;box-shadow:0 4px 12px #1f6fe55a}
+.tools{display:flex;gap:8px}.ib{border:0;background:#f1f6ff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--navy)}
+#burger{display:none}
+.hero{height:210px;position:relative;overflow:hidden;background:linear-gradient(#8ec5ff,#d8eeff 70%,#bfe7b5 70%,#9ad78c);display:flex;align-items:center;justify-content:center;gap:30px;padding:0 20px}
+.kids{font-size:92px;line-height:1}.bld{font-size:110px;line-height:1;opacity:.95}
+.ht{text-align:center}.ht h1{margin:0;font-size:42px;color:var(--navy);text-shadow:0 2px 0 #fff,0 0 12px #fff}.ht h1 span{color:var(--blue);display:block;font-size:56px;line-height:1.05}
+.sb{display:inline-block;margin-top:8px;background:var(--navy);color:#fff;padding:6px 20px;border-radius:20px;font-size:14px}
+main{max-width:1180px;margin:-20px auto 0;padding:0 16px;position:relative}
+.page{display:none}.page.active{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:12px 16px;margin-bottom:14px;box-shadow:0 4px 18px #0b3a8c18}
+.bar label{display:flex;gap:8px;align-items:center;color:var(--navy);font-weight:500}
+input,select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid #1f6fe540;border-color:var(--blue)}
+.pill{background:var(--sky);color:var(--navy);border-radius:20px;padding:5px 14px;font-size:14px}.pill.warn{background:#fff1e0;color:#b45309}
+.btn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:12px;padding:8px 16px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--blue);color:#fff;box-shadow:0 4px 12px #1f6fe540}.btn.dng{border-color:#dc2626;color:#dc2626}
+.btn:disabled{opacity:.5;cursor:not-allowed}.bar .btn.pri{margin-left:auto}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;align-items:center;font-size:14px;color:var(--abs)}
+.miss button{border:1px dashed var(--abs);background:#fff8f1;color:var(--abs);border-radius:14px;padding:3px 11px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.card{display:flex;align-items:center;gap:14px;border-radius:20px;padding:16px;box-shadow:0 6px 16px #0b3a8c14;border:1px solid #fff}
+.card .ico{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#fff;flex:none}
+.cl{font-weight:600;font-size:16px}.cn{font-size:34px;font-weight:700;line-height:1.1}.cn small{font-size:15px;font-weight:600}
+.cp{display:inline-block;border-radius:12px;padding:1px 16px;font-weight:600;font-size:15px;margin-top:4px}
+.c1{background:linear-gradient(135deg,#e5efff,#f4f8ff)}.c1 .ico{background:linear-gradient(#4f9bff,#1f6fe5)}
+.c2{background:linear-gradient(135deg,#dff7e4,#f4fff6)}.c2 .ico{background:linear-gradient(#4ade80,#16a34a)}.c2 .cp{background:#bdf0c8;color:#166534}
+.c3{background:linear-gradient(135deg,#ffe8d2,#fff7ee)}.c3 .ico{background:linear-gradient(#fdba4d,#f97316)}.c3 .cp{background:#ffd6b0;color:#9a3412}
+.c4{background:linear-gradient(135deg,#ebe3ff,#f8f5ff)}.c4 .ico{background:linear-gradient(#a78bfa,#7c3aed)}.c4 .cp{background:#d9ccff;color:#5b21b6}
+.panel{background:#fff;border-radius:20px;box-shadow:0 6px 20px #0b3a8c1a;overflow:hidden;margin-bottom:16px}
+.ph{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px}.ph h3{margin:0;font-size:19px}
+.tabs{display:flex;background:#fff;border-radius:22px;padding:3px}
+.tabs button{border:0;background:none;border-radius:20px;padding:6px 16px;cursor:pointer;color:var(--navy);font-weight:500}
+.tabs button.on{background:var(--blue);color:#fff}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--navy);color:#fff;padding:9px 10px;font-weight:600;white-space:nowrap;font-size:14px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;font-size:15px}td.l,th.l{text-align:left}
+tbody tr:nth-child(even){background:#fafcff}tr.clk{cursor:pointer}tr.clk:hover{background:var(--sky)}
+.st{display:inline-block;border-radius:14px;padding:2px 14px;font-size:14px;font-weight:500}
+.st.ok{background:#dcfce7;color:#166534}.st.abs{background:#ffe4e4;color:#dc2626}.st.late{background:#ede9fe;color:#6d28d9}.st.lv{background:#cffafe;color:#0e7490}
+.pf{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#f3f8ff;color:var(--mut);font-size:14px;gap:10px}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.sec{margin:0 0 6px;padding:10px 16px;background:var(--sky);color:var(--navy);font-weight:600}
+.grid td,.grid th{padding:4px 5px;font-size:13px}.grid td.c{font-weight:600}
+td.c-ม{color:var(--ok)}td.c-ส{color:var(--late)}td.c-ข{color:#dc2626;background:#fff1f1}td.c-ล{color:var(--lv)}
+.modal{display:none;position:fixed;inset:0;background:#0b1b3d88;z-index:50;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}
+.mb{background:#fff;border-radius:20px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:12px 18px}.mh h3{margin:0}.x{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+.mbody{padding:14px 18px;overflow:auto;flex:1}.mf{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:4px 14px;cursor:pointer;white-space:nowrap;color:var(--navy)}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.no{width:26px;color:var(--mut);text-align:right}.nm{flex:1;min-width:0}
+.seg{display:flex;gap:5px}.sg{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--mut);font-weight:500}
+.sg.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.sg.late.on{background:var(--late);border-color:var(--late);color:#fff}.sg.abs.on{background:#dc2626;border-color:#dc2626;color:#fff}.sg.lv.on{background:var(--lv);border-color:var(--lv);color:#fff}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px;margin-bottom:12px}.fg label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}.fg input{color:var(--ink);font-size:15px}
+.fh{margin:12px 0 8px;color:var(--navy);font-weight:600}
+.form{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px #0b3a8c14;margin-bottom:14px}.form h3{margin:0 0 10px;color:var(--navy)}
+.yl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 20px;border-radius:24px;z-index:99;display:none;max-width:92vw}#toast.err{background:#dc2626}
+#busy{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--blue),#4ade80);z-index:99;display:none}
+footer{position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 24px;font-style:italic;font-size:20px;z-index:10;border-top-left-radius:50% 14px;border-top-right-radius:50% 14px}
+footer span{margin-left:auto;font-style:normal;font-size:26px;opacity:.85}
+#rpt{background:#fff;border-radius:16px;padding:18px;overflow-x:auto}
+@media(max-width:900px){
+ #burger{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:#fff;padding:10px;border-bottom:1px solid var(--line);margin:0}
+ nav.open{display:flex}nav button{flex-direction:row;gap:10px;font-size:15px;padding:10px 16px;border-radius:12px;justify-content:flex-start}.tools{margin-left:auto}
+ .hero{height:190px;gap:0;justify-content:space-between;padding:0 8px}.kids{font-size:60px}.bld{display:none}.ht h1{font-size:26px}.ht h1 span{font-size:38px}.sb{font-size:12px;padding:4px 12px}
+ .cards{grid-template-columns:1fr 1fr;gap:10px}.card{flex-direction:column;align-items:flex-start;gap:6px;padding:12px}.card .ico{width:46px;height:46px;font-size:22px}.cn{font-size:28px}
+ .brand b{font-size:16px}.brand small{display:none}.bar .btn.pri{margin-left:0;width:100%}.fg{grid-template-columns:1fr}
+ .srow{flex-wrap:wrap}.seg{width:100%;padding-left:36px}.sg{flex:1}
+ footer{font-size:16px;height:48px}body{padding-bottom:70px}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>ระบบบันทึกการมาเรียน</h1>
-  <div id="who">ยังไม่ได้เข้าสู่ระบบ</div>
-  <div id="fileInfo"></div>
-  <button id="logout" hidden>ออกจากระบบ</button>
-</header>
-<div id="msg" role="status" hidden></div>
-<div id="login" class="card"><p>เข้าสู่ระบบด้วยบัญชี Google ที่ได้รับสิทธิ์</p><div id="gbtn"></div></div>
-
-<main id="app" hidden>
-  <nav>
-    <button data-tab="att" class="on">เช็คชื่อ</button>
-    <button data-tab="sum">สรุป/ประวัติ</button>
-    <button data-tab="stu">นักเรียน</button>
-    <button data-tab="cfg" id="cfgTab">ตั้งค่าเทอม</button>
+<div id="busy"></div><div id="toast"></div>
+<header class="top">
+  <div class="brand"><div class="logo">🏫</div><div><b id="sName">โรงเรียน</b><small id="sAgency"></small></div></div>
+  <nav id="nav">
+    <button data-p="home" class="on"><i>🏠</i>หน้าหลัก</button>
+    <button data-p="hist"><i>📊</i>ประวัติ</button>
+    <button data-p="stu"><i>👥</i>รายชื่อนักเรียน</button>
+    <button data-p="rep"><i>📄</i>รายงาน</button>
+    <button data-p="set"><i>⚙️</i>ตั้งค่า</button>
   </nav>
+  <div class="tools"><button class="ib" id="refresh" title="รีเฟรช">⟳</button><button class="ib" id="burger">☰</button></div>
+</header>
+<div class="hero"><div class="kids">🧒🏻👧🏻</div><div class="ht"><h1>สถิติการมาเรียน<span>นักเรียน</span></h1><div class="sb" id="heroSch"></div></div><div class="bld">🏫</div></div>
 
-  <section data-view="att" class="card">
-    <div class="grid">
-      <div><label>วันที่ <span id="thaiDate"></span></label><input type="date" id="date"></div>
-      <div><label>ชั้น</label><select id="cls"></select></div>
-    </div>
-    <p id="dayNote"></p>
-    <div id="list"></div>
-    <div class="savebar"><button id="allPresent">มาทั้งหมด</button><button id="save" class="main">บันทึกลงชีต</button></div>
-  </section>
+<main>
+<!-- หน้าหลัก -->
+<section class="page active" id="p-home">
+  <div class="bar">
+    <label>วันที่ <input type="date" id="dateIn"></label>
+    <span class="pill" id="termInfo"></span>
+    <button class="btn pri" id="btnCheck">✔ เช็คชื่อ / แก้ไขวันที่นี้</button>
+  </div>
+  <div class="miss" id="miss"></div>
+  <div class="cards" id="cards"></div>
+  <div class="panel">
+    <div class="ph"><h3>👥 รายชื่อนักเรียนตามสถานะ</h3><div class="tabs" id="tabs"><button data-t="ข" class="on">ไม่มา</button><button data-t="ส">มาสาย</button><button data-t="ล">ลา</button></div></div>
+    <div class="tw"><table><thead><tr><th>ลำดับ</th><th class="l">ชื่อ-สกุล</th><th>ชั้น</th><th>สถานะ</th></tr></thead><tbody id="tbl"></tbody></table></div>
+    <div class="pf"><span id="asof"></span><button class="btn" id="more">ดูทั้งหมด →</button></div>
+  </div>
+</section>
 
-  <section data-view="sum" class="card" hidden>
-    <div class="grid">
-      <div><label>ภาคเรียน</label><select id="sTerm"></select></div>
-      <div><label>ชั้น</label><select id="sCls"></select></div>
-      <div><label>จากวันที่</label><input type="date" id="sFrom"></div>
-      <div><label>ถึงวันที่</label><input type="date" id="sTo"></div>
-      <button id="sLoad" class="main">แสดงสรุป</button>
-    </div>
-    <div id="sOut" class="scroll"></div>
-  </section>
+<!-- ประวัติ -->
+<section class="page" id="p-hist">
+  <div class="bar"><label>ปีการศึกษา <select id="hY"></select></label><label>เดือน <select id="hM"></select></label><label>ชั้น <select id="hC"></select></label></div>
+  <div class="panel"><div class="tw"><table class="grid" id="hT"></table></div></div>
+</section>
 
-  <section data-view="stu" class="card" hidden>
-    <div class="grid">
-      <div><label>ชั้น</label><select id="uCls"></select></div>
-      <button id="addStu" class="main">+ เพิ่มนักเรียน</button>
-    </div>
-    <form id="stuForm" hidden>
-      <h3>ข้อมูลนักเรียน</h3>
-      <div class="grid" id="stuFields"></div>
-      <p><button class="main" type="submit">บันทึกนักเรียน</button> <button type="button" id="stuCancel">ยกเลิก</button></p>
-    </form>
-    <div id="uOut" class="scroll"></div>
-  </section>
+<!-- รายชื่อนักเรียน -->
+<section class="page" id="p-stu">
+  <div class="bar"><label>ปีการศึกษา <select id="sY"></select></label><input id="sQ" placeholder="🔍 ค้นหาชื่อ" style="flex:1;min-width:140px"><button class="btn pri" id="btnAdd">➕ เพิ่มนักเรียน</button></div>
+  <div id="sList"></div>
+</section>
 
-  <section data-view="cfg" class="card" hidden>
-    <div class="grid">
-      <div><label>ปีการศึกษา (พ.ศ.)</label><input id="cYear" inputmode="numeric"></div>
-      <div><label>ภาคเรียน</label><select id="cTerm"><option>1</option><option>2</option></select></div>
-      <div><label>วันเปิดเทอม</label><input type="date" id="cStart"></div>
-      <div><label>วันปิดเทอม</label><input type="date" id="cEnd"></div>
+<!-- รายงาน -->
+<section class="page" id="p-rep">
+  <div class="bar"><label>ปีการศึกษา <select id="rY"></select></label><label>เดือน <select id="rM"></select></label><label>ขอบเขต <select id="rS"></select></label><button class="btn pri" id="btnPdf">📄 ส่งออก PDF</button></div>
+  <div id="rpt"><div class="empty">เลือกปีการศึกษาและเดือน</div></div>
+  <p class="hint">กดส่งออก PDF แล้วเลือก "บันทึกเป็น PDF" (Save as PDF) ในหน้าต่างพิมพ์</p>
+</section>
+
+<!-- ตั้งค่า -->
+<section class="page" id="p-set">
+  <div class="form"><h3>📅 ลงทะเบียนเปิด-ปิดภาคเรียน</h3>
+    <div class="fg">
+      <label>ปีการศึกษา (พ.ศ.)<input type="number" id="tYear"></label>
+      <label>ภาคเรียน<select id="tTerm"><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option></select></label>
+      <label>วันเปิดเทอม<input type="date" id="tOpen"></label>
+      <label>วันปิดเทอม<input type="date" id="tClose"></label>
     </div>
-    <p><label>วันหยุด (yyyy-MM-dd คั่นด้วยจุลภาค)</label><input id="cHol"></p>
-    <p><label>ชั้นเรียน (คั่นด้วยจุลภาค)</label><input id="cClasses"></p>
-    <p><button id="cSave" class="main">บันทึกการตั้งค่า</button> <button id="cClose">ปิดเทอม</button></p>
-  </section>
+    <button class="btn pri" id="btnTerm">บันทึกภาคเรียน</button>
+    <p class="hint">ปีการศึกษาใหม่: ใส่ปีถัดไป เลือกเทอม 1 กรอกวันเปิด-ปิด ระบบจะสร้าง Google Sheet ใหม่ และเลื่อนชั้นนักเรียนให้อัตโนมัติ</p>
+  </div>
+  <div class="form"><h3>🗂 ปีการศึกษาที่มีในระบบ</h3><div id="yList"></div></div>
+  <div class="form"><h3>🏫 ข้อมูลโรงเรียน</h3>
+    <div class="fg"><label>ชื่อโรงเรียน<input id="cSch"></label><label>สังกัด<input id="cAg"></label></div>
+    <button class="btn pri" id="btnCfg">บันทึกข้อมูลโรงเรียน</button></div>
+</section>
 </main>
 
+<!-- เช็คชื่อ -->
+<div class="modal" id="mCheck"><div class="mb">
+  <div class="mh"><h3>เช็คชื่อ <span id="ckDate"></span></h3><button class="x" data-close>✕</button></div>
+  <div class="chips" id="ckCls"></div><div class="mbody" id="ckList"></div>
+  <div class="mf"><button class="btn" id="ckAll">ทั้งชั้นมาเรียน</button><button class="btn pri" id="ckSave">💾 บันทึก</button></div>
+</div></div>
+<!-- ฟอร์มนักเรียน -->
+<div class="modal" id="mStu"><div class="mb">
+  <div class="mh"><h3 id="stuTitle">นักเรียน</h3><button class="x" data-close>✕</button></div>
+  <div class="mbody" id="stuForm"></div>
+  <div class="mf"><button class="btn" data-close>ยกเลิก</button><button class="btn pri" id="stuSave">💾 บันทึก</button></div>
+</div></div>
+<footer>“เรียนดี มีความสุข”<span>🏫</span></footer>
+
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxqxggiAHQM1ogAde7MWCFKwicCzvVYgoNFcXWi_OzWexSWOFFFBeBnwuot85gIwPE4lQ/exec';
-const CLIENT_ID = '88543244264-rc1ojn98e19mk6ml22o7khp0ctlh5a1h.apps.googleusercontent.com';
-const MARKS = [['/', 'มา'], ['ล', 'ลา'], ['ข', 'ขาด'], ['ป', 'ป่วย']];
-const FIELDS = [['prefix','คำนำหน้า'],['firstName','ชื่อ *'],['lastName','นามสกุล *'],['className','ชั้น *'],['nickname','ชื่อเล่น'],
- ['citizenId','เลขบัตรประชาชน'],['ethnicity','เชื้อชาติ'],['nationality','สัญชาติ'],['religion','ศาสนา'],['birthDay','วันเกิด'],['birthMonth','เดือนเกิด'],['birthYear','ปีเกิด (พ.ศ.)'],
- ['fatherName','ชื่อบิดา'],['fatherJob','อาชีพบิดา'],['motherName','ชื่อมารดา'],['motherJob','อาชีพมารดา'],['guardianName','ชื่อผู้ปกครอง'],['guardianJob','อาชีพผู้ปกครอง'],['guardianRelation','เกี่ยวข้องเป็น'],['guardianPhone','เบอร์โทร'],
- ['houseNo','บ้านเลขที่'],['street','ถนน'],['soi','ซอย'],['moo','หมู่'],['subDistrict','ตำบล'],['district','อำเภอ'],['province','จังหวัด'],['postalCode','รหัสไปรษณีย์']];
+/* ★★ ใส่ URL ของ Web app (ลงท้ายด้วย /exec) ที่ได้จากการ Deploy Apps Script ★★ */
+const API_URL='https://script.google.com/macros/s/AKfycbwH2K9R26BqHy9cK4wVHetPzKuwAMuR0EYKmLJE1pAvkVHps3Uxxg2gBLOdUmD5qHxP3w/exec';
 
-let token = sessionStorage.getItem('att_token') || '';
-let data = null;            // ผลจาก bootstrap
-let saved = {}, draft = {}; // เครื่องหมายในชีต / ที่กำลังแก้
-let loaded = false, busy = false, loadSeq = 0, editing = null, current = {};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MFULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const th=iso=>{const[y,m,d]=iso.split('-').map(Number);return `${d} ${MFULL[m-1]} ${y+543}`};
+const ST={'ม':['มาเรียน','ok','มา'],'ส':['มาสาย','late','สาย'],'ข':['ไม่มาเรียน','abs','ขาด'],'ล':['ลา','lv','ลา']};
+const KEY={'ม':'present','ส':'late','ข':'absent','ล':'leave','':'clear'};
+const S={boot:null,date:null,day:null,tab:'ข',all:false,page:'home',miss:[],dirty:{},stu:null,editId:null,month:null};
 
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = v => String(v || '').replace(/[\s.]/g, '');
-const thai = d => d ? d.split('-').reverse().map((x, i) => i === 2 ? +x + 543 : +x).join('/') : '';
+/* ---------- พื้นฐาน ---------- */
+let busyN=0;
+function busy(n){busyN+=n;$('#busy').style.display=busyN>0?'block':'none'}
+let tt;function toast(m,t){const e=$('#toast');e.textContent=m;e.className=t||'';e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+async function api(action,data={}){
+  busy(1);
+  try{
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,...data})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data;
+  }catch(e){toast(e.message||'เชื่อมต่อไม่ได้','err');throw e}finally{busy(-1)}
+}
+function clsParse(s){s=String(s||'').replace(/\s+/g,'');let m=s.match(/^(?:อนุบาล|อ\.?)([123])(?:\/(\d+))?/);if(m)return[+m[1],+(m[2]||0)];m=s.match(/^(?:ประถมศึกษาปีที่|ประถม|ป\.?)([1-6])(?:\/(\d+))?/);if(m)return[+m[1]+3,+(m[2]||0)];return[99,0]}
+const clsCmp=(a,b)=>{const x=clsParse(a),y=clsParse(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(b,'th')};
+const show=s=>$(s).classList.add('show'),hide=s=>$(s).classList.remove('show');
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('show'));
+const yearOpts=(sel,withCur)=>{$(sel).innerHTML=S.boot.years.slice().reverse().map(y=>`<option value="${y.year}">${y.year}</option>`).join('')||'<option value="">-</option>'};
+function monthsOf(year){const y=S.boot.years.find(a=>a.year==year);if(!y)return[];const out=[];y.terms.forEach(t=>{let[cy,cm]=t.open.split('-').map(Number);const[ey,em]=t.close.split('-').map(Number);while(cy*12+cm<=ey*12+em){const ym=cy+'-'+String(cm).padStart(2,'0');if(!out.find(x=>x.ym===ym))out.push({ym,label:MTH[cm-1]+' '+(cy+543)});if(++cm>12){cm=1;cy++}}});return out}
+const isWk=iso=>{const[y,m,d]=iso.split('-').map(Number);const g=new Date(y,m-1,d).getDay();return g===0||g===6};
 
-function say(text, type = 'ok') { const m = $('msg'); m.textContent = text; m.className = type; m.hidden = !text; }
-
-async function api(action, payload = {}) {
-  let res;
-  try {
-    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...payload, action, token }) });
-    res = await r.json();
-  } catch (e) {
-    throw new Error('ติดต่อ Apps Script ไม่ได้ ตรวจสอบอินเทอร์เน็ตและการ Deploy (Who has access: Anyone)');
-  }
-  if (res.authError) { signOut(); throw new Error(res.error); }
-  if (!res.ok && !res.conflict) throw new Error(res.error || 'เกิดข้อผิดพลาด');
-  return res;
+/* ---------- เมนู ---------- */
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+$('#burger').onclick=()=>$('#nav').classList.toggle('open');
+$('#refresh').onclick=async()=>{await refreshBoot();go(S.page)};
+async function go(p){
+  S.page=p;$('#nav').classList.remove('open');
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $$('.page').forEach(x=>x.classList.toggle('active',x.id==='p-'+p));
+  if(p==='home'){await loadDay();loadMiss()}
+  if(p==='hist')initHist();
+  if(p==='stu'){yearOpts('#sY');$('#sY').value=S.boot.currentYear||'';loadStudents()}
+  if(p==='rep')initRep();
+  if(p==='set')initSet();
+}
+async function refreshBoot(){
+  S.boot=await api('boot');S.date=S.date||S.boot.today;
+  const c=S.boot.config;$('#sName').textContent=c.school;$('#sAgency').textContent=c.agency;$('#heroSch').textContent=c.school+(c.agency?'  '+c.agency:'');document.title='เช็คชื่อ – '+c.school;
 }
 
-// ครอบทุกงาน: กันกดซ้ำ และแสดงข้อผิดพลาดเสมอ
-async function run(label, fn) {
-  if (busy) return;
-  busy = true; say(label, 'warn'); document.body.style.cursor = 'wait'; updateButtons();
-  try { await fn(); } catch (e) { say(e.message, 'err'); }
-  busy = false; document.body.style.cursor = ''; updateButtons();
+/* ---------- หน้าหลัก ---------- */
+$('#dateIn').onchange=e=>{S.date=e.target.value||S.boot.today;loadDay()};
+async function loadDay(){
+  $('#dateIn').max=S.boot.today;$('#dateIn').value=S.date;
+  S.day=await api('day',{date:S.date});renderHome();
 }
-
-function signOut() {
-  token = ''; data = null; sessionStorage.removeItem('att_token');
-  $('app').hidden = $('logout').hidden = true; $('login').hidden = false;
-  $('who').textContent = 'ยังไม่ได้เข้าสู่ระบบ'; $('fileInfo').textContent = '';
+async function loadMiss(){try{S.miss=await api('missing');renderMiss()}catch(e){}}
+function renderMiss(){
+  const m=S.miss.slice(-10).reverse();
+  $('#miss').innerHTML=m.length?'⚠ ยังไม่ได้บันทึก: '+m.map(d=>`<button data-d="${d}">${th(d).replace(/ \d{4}$/,'')}</button>`).join(''):'';
+  $$('#miss button').forEach(b=>b.onclick=()=>{S.date=b.dataset.d;loadDay()});
 }
-
-async function boot() {
-  data = await api('bootstrap');
-  if (!data.user || !data.students) throw new Error('Apps Script ยังเป็นเวอร์ชันเก่า: วาง Code.gs ใหม่แล้ว Deploy เป็น New version');
-  $('login').hidden = true; $('app').hidden = $('logout').hidden = false;
-  $('who').textContent = `${data.user.name} (${data.user.role})`;
-  $('fileInfo').innerHTML = `ข้อมูลเขียนลงไฟล์: <a target="_blank" rel="noopener" href="${esc(data.sheetUrl)}">${esc(data.sheetName)}</a>`;
-  fillSelects();
-  const c = data.config;
-  $('cYear').value = c.academicYear; $('cTerm').value = c.term; $('cStart').value = c.startDate; $('cEnd').value = c.endDate;
-  $('cHol').value = c.holidays.join(','); $('cClasses').value = c.classes.join(',');
-  $('cfgTab').hidden = data.user.role !== 'admin';
-  $('addStu').hidden = data.user.role === 'director';
-  $('date').max = data.today; $('date').value ||= data.today;
-  renderStudents();
-  await loadDay();
+function renderHome(){
+  const d=S.day,ti=$('#termInfo');
+  if(!d.open){ti.textContent=d.reason;ti.className='pill warn';$('#btnCheck').disabled=true;$('#cards').innerHTML='';$('#tbl').innerHTML='';$('#asof').textContent='';$('#more').style.display='none';return}
+  ti.textContent=`ภาคเรียนที่ ${d.term} ปีการศึกษา ${d.year}`+(d.future?' (ยังไม่ถึงวันที่นี้)':'');ti.className='pill'+(d.future?' warn':'');
+  $('#btnCheck').disabled=!!d.future;
+  const L=d.list,n=L.length,c={ม:0,ส:0,ข:0,ล:0,'':0};L.forEach(x=>c[x.s]++);
+  const pc=v=>n?(v/n*100).toFixed(2):'0.00',come=c['ม']+c['ส'];
+  const card=(k,i,l,v,p)=>`<div class="card ${k}"><div class="ico">${i}</div><div><div class="cl">${l}</div><div class="cn">${v.toLocaleString()} <small>คน</small></div>${p!=null?`<div class="cp">${p}%</div>`:''}</div></div>`;
+  $('#cards').innerHTML=card('c1','👥','นักเรียนทั้งหมด',n)+card('c2','✔','มาเรียนวันนี้',come,pc(come))+card('c3','✖','ขาดเรียนวันนี้',c['ข'],pc(c['ข']))+card('c4','⏰','มาสายวันนี้',c['ส'],pc(c['ส']));
+  $$('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===S.tab);b.textContent=({ข:'ไม่มา',ส:'มาสาย',ล:'ลา'})[b.dataset.t]+' '+c[b.dataset.t]});
+  const R=L.filter(x=>x.s===S.tab),V=S.all?R:R.slice(0,8);
+  $('#tbl').innerHTML=V.length?V.map((x,i)=>`<tr><td>${i+1}</td><td class="l">${esc(x.name)}</td><td>${esc(x.cls)}</td><td><span class="st ${ST[x.s][1]}">${ST[x.s][0]}</span></td></tr>`).join(''):`<tr><td colspan="4" class="empty">ไม่มีรายการ</td></tr>`;
+  $('#asof').textContent=`ข้อมูล ณ วันที่ ${th(S.date)}`+(c['']?` • ยังไม่ได้เช็ค ${c['']} คน`:'');
+  $('#more').style.display=R.length>8?'':'none';$('#more').textContent=S.all?'ย่อ ↑':'ดูทั้งหมด →';
 }
+$$('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.all=false;renderHome()});
+$('#more').onclick=()=>{S.all=!S.all;renderHome()};
 
-function fillSelects() {
-  const classes = [...data.config.classes];
-  data.students.forEach(s => { if (!classes.some(c => norm(c) === norm(s.className))) classes.push(s.className); });
-  const own = data.user.role === 'teacher' ? classes.filter(c => data.user.classes.some(x => norm(x) === norm(c))) : classes;
-  for (const [id, list, all] of [['cls', own.length ? own : classes], ['sCls', classes, true], ['uCls', classes, true]]) {
-    const el = $(id), prev = el.value;
-    el.innerHTML = (all ? '<option value="">ทุกชั้น</option>' : '') + list.map(c => `<option>${esc(c)}</option>`).join('');
-    if (list.includes(prev)) el.value = prev;
-  }
-  $('sTerm').innerHTML = '<option value="">เทอมปัจจุบัน</option>' + data.history.map(h =>
-    `<option value="${esc(h.ssId)}">${esc(h.term)}/${esc(h.academicYear)}</option>`).join('');
-}
-
-// ---------- เช็คชื่อ
-const inClass = () => data.students.filter(s => norm(s.className) === norm($('cls').value));
-const canEdit = () => data && (data.user.role === 'admin' ||
-  (data.user.role === 'teacher' && data.user.classes.some(c => norm(c) === norm($('cls').value))));
-const changes = () => inClass().filter(s => (draft[s.rowIndex] || '') !== (saved[s.rowIndex] || ''));
-
-async function loadDay() {
-  const seq = ++loadSeq, date = $('date').value, className = $('cls').value;
-  loaded = false; saved = {}; draft = {}; current = { date, className };
-  $('thaiDate').textContent = thai(date);
-  $('list').textContent = 'กำลังโหลด...'; updateButtons();
-  const weekend = date && [0, 6].includes(new Date(date + 'T12:00:00').getDay());
-  $('dayNote').textContent = data.config.holidays.includes(date) ? 'หมายเหตุ: วันนี้ตั้งเป็นวันหยุด' : weekend ? 'หมายเหตุ: วันเสาร์/อาทิตย์' : '';
-  try {
-    const res = await api('getAttendance', { date, className });
-    if (seq !== loadSeq) return;
-    saved = res.marks; draft = { ...saved }; loaded = true;
-    say('');
-    renderList();
-  } catch (e) {
-    if (seq !== loadSeq) return;
-    $('list').textContent = 'โหลดข้อมูลไม่สำเร็จ'; say(e.message, 'err');
-  }
-}
-
-function renderList() {
-  const students = inClass(), off = canEdit() ? '' : 'disabled';
-  $('list').innerHTML = students.length ? students.map(s => `<div class="row">
-    <div>${esc(s.no)}. ${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</div>
-    <div class="marks">${MARKS.map(([m, label], i) =>
-      `<button type="button" ${off} class="s${i} ${draft[s.rowIndex] === m ? 'sel' : ''}" data-row="${s.rowIndex}" data-mark="${m}">${label}</button>`).join('')}</div>
-  </div>`).join('') : '<p>ยังไม่มีนักเรียนในชั้นนี้ เพิ่มได้ที่แท็บ "นักเรียน"</p>';
-  updateButtons();
-}
-
-function updateButtons() {
-  if (!data) return;
-  const n = loaded ? changes().length : 0;
-  $('save').disabled = busy || !n || !canEdit();
-  $('save').textContent = n ? `บันทึกลงชีต (${n} คน)` : 'บันทึกลงชีต';
-  $('allPresent').disabled = busy || !loaded || !canEdit();
-  $('date').disabled = $('cls').disabled = busy;
-}
-
-$('list').onclick = e => {
-  const b = e.target.closest('button[data-mark]');
-  if (!b || busy) return;
-  const row = b.dataset.row;
-  draft[row] = draft[row] === b.dataset.mark ? '' : b.dataset.mark;
-  say('ยังไม่ได้บันทึก', 'warn'); renderList();
+/* เช็คชื่อ */
+$('#btnCheck').onclick=()=>{
+  const d=S.day;if(!d||!d.open)return;
+  S.dirty={};S.classes=[...new Set(d.list.map(x=>x.cls))].sort(clsCmp);S.ck=S.classes[0];
+  $('#ckDate').textContent=th(S.date);show('#mCheck');renderCheck();
 };
-$('allPresent').onclick = () => {
-  // เติมเฉพาะคนที่ยังว่าง ไม่ทับ ลา/ขาด/ป่วย
-  inClass().forEach(s => { draft[s.rowIndex] ||= '/'; });
-  say('ยังไม่ได้บันทึก', 'warn'); renderList();
+function renderCheck(){
+  $('#ckCls').innerHTML=S.classes.map(c=>`<button class="chip ${c===S.ck?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  const L=S.day.list.filter(x=>x.cls===S.ck);
+  $('#ckList').innerHTML=L.map((x,i)=>`<div class="srow"><span class="no">${i+1}</span><span class="nm">${esc(x.name)}</span><span class="seg">${Object.keys(ST).map(k=>`<button class="sg ${ST[k][1]} ${x.s===k?'on':''}" data-id="${esc(x.id)}" data-k="${k}">${ST[k][2]}</button>`).join('')}</span></div>`).join('')||'<div class="empty">ไม่มีนักเรียน</div>';
+}
+$('#ckCls').onclick=e=>{const b=e.target.closest('.chip');if(b){S.ck=b.dataset.c;renderCheck()}};
+$('#ckList').onclick=e=>{
+  const b=e.target.closest('.sg');if(!b)return;
+  const x=S.day.list.find(z=>String(z.id)===b.dataset.id);x.s=x.s===b.dataset.k?'':b.dataset.k;S.dirty[x.id]=1;renderCheck();
+};
+$('#ckAll').onclick=()=>{S.day.list.forEach(x=>{if(x.cls===S.ck){x.s='ม';S.dirty[x.id]=1}});renderCheck()};
+$('#ckSave').onclick=async()=>{
+  const marks=S.day.list.filter(x=>S.dirty[x.id]).map(x=>({id:x.id,s:KEY[x.s]}));
+  if(!marks.length){toast('ยังไม่มีการเปลี่ยนแปลง');return}
+  const r=await api('saveAttendance',{date:S.date,marks});
+  toast(`บันทึกแล้ว ${r.saved} คน`);hide('#mCheck');loadDay();loadMiss();
 };
 
-$('save').onclick = () => run('กำลังบันทึกลงชีต...', async () => {
-  const payload = { ...current, records: changes().map(s => ({ rowIndex: s.rowIndex,
-    name: `${s.firstName} ${s.lastName}`, status: draft[s.rowIndex] || '', prev: saved[s.rowIndex] || '' })) };
-  let res = await api('saveAttendance', payload);
-  if (res.conflict) {
-    if (!confirm(res.error + '\nต้องการเขียนทับหรือไม่?')) return say('ยังไม่ได้บันทึก: ' + res.error, 'warn');
-    res = await api('saveAttendance', { ...payload, force: true });
-  }
-  if (!res.marks) throw new Error('เซิร์ฟเวอร์ไม่ยืนยันการบันทึก');
-  saved = res.marks; draft = { ...saved }; renderList();
-  say(`บันทึกลงแท็บ "${res.tabName}" แล้ว ${res.saved} คน (${current.className} ${thai(current.date)})`);
-});
-
-const dirty = () => loaded && changes().length > 0;
-function onPick() {
-  if (dirty() && !confirm('มีข้อมูลที่ยังไม่ได้บันทึก ต้องการทิ้งหรือไม่?')) {
-    $('date').value = current.date; $('cls').value = current.className; return;
-  }
-  loadDay();
+/* ---------- ประวัติ ---------- */
+function initHist(){
+  yearOpts('#hY');$('#hY').value=S.boot.currentYear||'';fillMonths('#hY','#hM');loadHist();
 }
-$('date').onchange = $('cls').onchange = onPick;
-window.onbeforeunload = e => { if (data && dirty()) { e.preventDefault(); e.returnValue = ''; } };
-
-// ---------- สรุป
-$('sLoad').onclick = () => run('กำลังอ่านข้อมูลจากชีต...', async () => {
-  const res = await api('getSummary', { ssId: $('sTerm').value });
-  const cls = $('sCls').value, from = $('sFrom').value, to = $('sTo').value;
-  const count = {};
-  res.entries.forEach(([d, row, m]) => {
-    if ((from && d < from) || (to && d > to)) return;
-    (count[row] ||= { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 })[m]++;
-  });
-  const rows = res.students.filter(s => !cls || norm(s.className) === norm(cls)).map(s => {
-    const c = count[s.rowIndex] || { '/': 0, 'ล': 0, 'ข': 0, 'ป': 0 };
-    const total = MARKS.reduce((a, [m]) => a + c[m], 0);
-    return `<tr><td>${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</td><td>${esc(s.className)}</td>${MARKS.map(([m]) =>
-      `<td class="n">${c[m]}</td>`).join('')}<td class="n">${total ? (c['/'] * 100 / total).toFixed(2) + '%' : '-'}</td></tr>`;
-  });
-  $('sOut').innerHTML = `<table><tr><th>ชื่อ-สกุล</th><th>ชั้น</th>${MARKS.map(m => `<th class="n">${m[1]}</th>`).join('')}<th class="n">% มา</th></tr>${rows.join('')}</table>`;
-  say('');
-});
-
-// ---------- นักเรียน
-function renderStudents() {
-  const cls = $('uCls').value, ro = data.user.role === 'director';
-  $('uOut').innerHTML = '<table><tr><th>ที่</th><th>ชื่อ-สกุล</th><th>ชั้น</th><th></th></tr>' +
-    data.students.filter(s => !cls || norm(s.className) === norm(cls)).map(s =>
-      `<tr><td>${esc(s.no)}</td><td>${esc(s.prefix)}${esc(s.firstName)} ${esc(s.lastName)}</td><td>${esc(s.className)}</td>
-       <td>${ro ? '' : `<button data-edit="${s.rowIndex}">แก้ไข</button>`}</td></tr>`).join('') + '</table>';
+function fillMonths(y,m){
+  const ms=monthsOf($(y).value).filter(x=>x.ym<=S.boot.today.slice(0,7));
+  $(m).innerHTML=ms.map(x=>`<option value="${x.ym}">${x.label}</option>`).join('');
+  if(ms.length)$(m).value=ms.find(x=>x.ym===S.boot.today.slice(0,7))?S.boot.today.slice(0,7):ms[ms.length-1].ym;
 }
-function openForm(s) {
-  editing = s;
-  $('stuFields').innerHTML = FIELDS.map(([k, label]) =>
-    `<div><label>${label}</label><input name="${k}" value="${esc(s[k])}" ${['firstName','lastName','className'].includes(k) ? 'required' : ''}></div>`).join('');
-  $('stuForm').hidden = false; $('stuForm').scrollIntoView();
+$('#hY').onchange=()=>{fillMonths('#hY','#hM');loadHist()};$('#hM').onchange=loadHist;$('#hC').onchange=drawHist;
+async function loadHist(){
+  if(!$('#hM').value){$('#hT').innerHTML='<tr><td class="empty">ยังไม่มีข้อมูล – ลงทะเบียนภาคเรียนที่เมนู ตั้งค่า</td></tr>';return}
+  S.month=await api('month',{year:$('#hY').value,ym:$('#hM').value});
+  const cs=[...new Set(S.month.rows.map(r=>r.cls))].sort(clsCmp);
+  $('#hC').innerHTML='<option value="">ทุกชั้น</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');drawHist();
 }
-$('uCls').onchange = renderStudents;
-$('addStu').onclick = () => openForm({ className: $('uCls').value || $('cls').value });
-$('uOut').onclick = e => { const id = e.target.dataset.edit; if (id) openForm(data.students.find(s => s.rowIndex === +id)); };
-$('stuCancel').onclick = () => { $('stuForm').hidden = true; };
-$('stuForm').onsubmit = e => {
-  e.preventDefault();
-  const student = { ...Object.fromEntries(new FormData(e.target)), rowIndex: editing.rowIndex };
-  run('กำลังบันทึกนักเรียนลงชีต...', async () => {
-    const res = await api('saveStudent', { student });
-    data.students = res.students; $('stuForm').hidden = true; fillSelects(); renderStudents(); await loadDay();
-    say('บันทึกนักเรียนลงชีต "ข้อมูล" แล้ว');
-  });
+const cnt=r=>{const c={ม:0,ส:0,ข:0,ล:0};r.v.forEach(x=>{if(c[x]!==undefined)c[x]++});return c};
+const rate=c=>{const t=c['ม']+c['ส']+c['ข']+c['ล'];return t?((c['ม']+c['ส'])/t*100).toFixed(1):'-'};
+function drawHist(){
+  const m=S.month,f=$('#hC').value,R=m.rows.filter(r=>!f||r.cls===f);
+  if(!m.days.length){$('#hT').innerHTML='<tr><td class="empty">ไม่มีข้อมูลเดือนนี้</td></tr>';return}
+  $('#hT').innerHTML='<thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>ชั้น</th>'+m.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+'<th>มา</th><th>สาย</th><th>ขาด</th><th>ลา</th><th>%</th></tr></thead><tbody>'+
+   R.map(r=>{const c=cnt(r);return `<tr><td>${esc(r.id)}</td><td class="l">${esc(r.name)}</td><td>${esc(r.cls)}</td>${r.v.map(x=>`<td class="c c-${x}">${x}</td>`).join('')}<td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')+'</tbody>';
+}
+
+/* ---------- รายชื่อนักเรียน ---------- */
+$('#sY').onchange=loadStudents;$('#sQ').oninput=renderStudents;
+async function loadStudents(){const r=await api('students',{year:$('#sY').value||undefined});S.stu=r;renderStudents()}
+const isCur=()=>!$('#sY').value||+$('#sY').value===S.boot.currentYear;
+function renderStudents(){
+  if(!S.stu)return;const q=$('#sQ').value.trim(),g={};
+  S.stu.rows.forEach(r=>{const nm=r[1]+r[2]+' '+r[3];if(q&&!nm.includes(q))return;(g[r[4].trim()||'ไม่ระบุชั้น']??=[]).push({r,nm})});
+  const ks=Object.keys(g).sort(clsCmp);
+  $('#btnAdd').style.display=isCur()?'':'none';
+  $('#sList').innerHTML=ks.map(k=>`<div class="panel"><div class="sec">${esc(k)} (${g[k].length} คน)</div><div class="tw"><table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>ชื่อเล่น</th><th class="l">ผู้ปกครอง</th><th>เบอร์โทร</th></tr></thead><tbody>${g[k].map(o=>`<tr class="clk" data-id="${esc(o.r[0])}"><td>${esc(o.r[0])}</td><td class="l">${esc(o.nm)}</td><td>${esc(o.r[5])}</td><td class="l">${esc(o.r[18]||o.r[14]||o.r[16])}</td><td>${esc(o.r[21])}</td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<div class="panel"><div class="empty">ยังไม่มีนักเรียน – วางข้อมูลในชีท "ข้อมูลนักเรียน" หรือกดเพิ่มนักเรียน</div></div>';
+}
+$('#sList').onclick=e=>{const t=e.target.closest('tr.clk');if(t)openStu(t.dataset.id)};
+$('#btnAdd').onclick=()=>openStu(null);
+const GROUPS=[['ข้อมูลนักเรียน',[1,2,3,4,5,6,7,8,9,10,11,12]],['บิดา มารดา ผู้ปกครอง',[14,15,16,17,18,19,20,21]],['ที่อยู่',[22,23,24,25,26,27,28,29]]];
+function openStu(id){
+  S.editId=id;const row=id?S.stu.rows.find(r=>String(r[0])===String(id)):Array(30).fill(''),H=S.stu.head;
+  const cls=[...new Set(S.stu.rows.map(r=>r[4].trim()))].sort(clsCmp);
+  $('#stuTitle').textContent=id?'แก้ไขข้อมูลนักเรียน ที่ '+id:'เพิ่มนักเรียนใหม่';
+  $('#stuForm').innerHTML=`<datalist id="dl">${cls.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+GROUPS.map(g=>`<div class="fh">${g[0]}</div><div class="fg">${g[1].map(i=>`<label>${esc(H[i])}${i===4?' (เช่น ป.5/1)':''}<input data-i="${i}" value="${esc(row[i])}" ${i===4?'list="dl"':''}></label>`).join('')}</div>`).join('');
+  S.editRow=row;show('#mStu');
+}
+$('#stuSave').onclick=async()=>{
+  const row=Array(30).fill('');S.editRow.forEach((v,i)=>row[i]=v);$$('#stuForm input[data-i]').forEach(i=>row[+i.dataset.i]=i.value.trim());
+  if(!row[2]||!row[4]){toast('กรุณากรอกชื่อและชั้น','err');return}
+  if(S.editId)await api('updateStudent',{id:S.editId,row});else await api('addStudent',{row});
+  toast('บันทึกแล้ว');hide('#mStu');loadStudents();
 };
 
-// ---------- ตั้งค่า
-const split = v => v.split(',').map(x => x.trim()).filter(Boolean);
-$('cSave').onclick = () => run('กำลังบันทึก...', async () => {
-  const res = await api('saveConfig', { config: { academicYear: $('cYear').value, term: $('cTerm').value,
-    startDate: $('cStart').value, endDate: $('cEnd').value, holidays: split($('cHol').value), classes: split($('cClasses').value) } });
-  data.config = res.config; fillSelects(); await loadDay(); say('บันทึกการตั้งค่าแล้ว');
-});
-$('cClose').onclick = () => {
-  if (prompt('การปิดเทอมจะเก็บไฟล์นี้เข้าคลังและเริ่มไฟล์ใหม่ พิมพ์ "ปิดเทอม" เพื่อยืนยัน') !== 'ปิดเทอม') return;
-  run('กำลังปิดเทอม...', async () => { const res = await api('closeTerm'); await boot(); say(res.message); });
-};
-
-// ---------- เริ่มต้น
-document.querySelector('nav').onclick = e => {
-  const tab = e.target.dataset.tab; if (!tab) return;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === e.target));
-  document.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.dataset.view !== tab; });
-};
-$('logout').onclick = async () => { try { await api('logout'); } catch (e) {} signOut(); say(''); };
-
-function initGoogle() {
-  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => run('กำลังเข้าสู่ระบบ...', async () => {
-    const res = await api('googleLogin', { idToken: r.credential });
-    token = res.token; sessionStorage.setItem('att_token', token);
-    await boot();
-  }) });
-  google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large' });
+/* ---------- รายงาน PDF ---------- */
+function initRep(){yearOpts('#rY');$('#rY').value=S.boot.currentYear||'';fillMonths('#rY','#rM');loadRep()}
+$('#rY').onchange=()=>{fillMonths('#rY','#rM');loadRep()};$('#rM').onchange=loadRep;$('#rS').onchange=drawRep;
+async function loadRep(){
+  if(!$('#rM').value){$('#rpt').innerHTML='<div class="empty">ยังไม่มีข้อมูล – ลงทะเบียนภาคเรียนที่เมนู ตั้งค่า</div>';return}
+  S.month=await api('month',{year:$('#rY').value,ym:$('#rM').value});
+  const cs=[...new Set(S.month.rows.map(r=>r.cls))].sort(clsCmp);
+  $('#rS').innerHTML='<option value="*">ทั้งโรงเรียน (สรุปรายชั้น)</option><option value="**">ทุกชั้น (แยกหน้าต่อชั้น)</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');drawRep();
 }
-if (token) run('กำลังโหลด...', boot);
+function drawRep(){
+  const m=S.month;if(!m||!m.days.length){$('#rpt').innerHTML='<div class="empty">ไม่มีข้อมูลเดือนนี้</div>';return}
+  const ym=$('#rM').value.split('-').map(Number),title=`ประจำเดือน${MFULL[ym[1]-1]} ${ym[0]+543} ปีการศึกษา ${$('#rY').value}`;
+  const days=m.days.filter((d,i)=>m.rows.some(r=>r.v[i])).length,sc=$('#rS').value;
+  const head=t=>`<div style="text-align:center"><h2 style="margin:0">${esc(S.boot.config.school)}</h2><div>${esc(S.boot.config.agency)}</div><h3 style="margin:6px 0">${t}</h3><div>${title} (บันทึกแล้ว ${days} วันเรียน)</div></div><br>`;
+  const byCls={};m.rows.forEach(r=>(byCls[r.cls]??=[]).push(r));
+  const clsTable=k=>`<table><thead><tr><th>ที่</th><th class="l">ชื่อ-สกุล</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${byCls[k].map(r=>{const c=cnt(r);return `<tr><td>${esc(r.id)}</td><td class="l">${esc(r.name)}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}</tbody></table>`;
+  let h='';
+  if(sc==='*'){
+    const T={n:0,ม:0,ส:0,ข:0,ล:0};
+    h=head('รายงานสถิติการมาโรงเรียน ทั้งโรงเรียน')+`<table><thead><tr><th class="l">ชั้น</th><th>จำนวนนักเรียน</th><th>มา</th><th>มาสาย</th><th>ขาด</th><th>ลา</th><th>ร้อยละการมา</th></tr></thead><tbody>${Object.keys(byCls).sort(clsCmp).map(k=>{const c={ม:0,ส:0,ข:0,ล:0};byCls[k].forEach(r=>{const x=cnt(r);for(const a in c)c[a]+=x[a]});T.n+=byCls[k].length;for(const a in c)T[a]+=c[a];return `<tr><td class="l">${esc(k)}</td><td>${byCls[k].length}</td><td>${c['ม']}</td><td>${c['ส']}</td><td>${c['ข']}</td><td>${c['ล']}</td><td>${rate(c)}</td></tr>`}).join('')}<tr style="font-weight:700"><td class="l">รวมทั้งโรงเรียน</td><td>${T.n}</td><td>${T['ม']}</td><td>${T['ส']}</td><td>${T['ข']}</td><td>${T['ล']}</td><td>${rate(T)}</td></tr></tbody></table>`;
+  }else if(sc==='**'){
+    h=Object.keys(byCls).sort(clsCmp).map((k,i)=>`<div style="${i?'page-break-before:always;':''}">${head('รายงานสถิติการมาโรงเรียน ชั้น '+esc(k))}${clsTable(k)}</div>`).join('');
+  }else h=head('รายงานสถิติการมาโรงเรียน ชั้น '+esc(sc))+clsTable(sc);
+  $('#rpt').innerHTML=h;
+}
+$('#btnPdf').onclick=()=>{
+  const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกป๊อปอัป กรุณาอนุญาต','err');return}
+  w.document.write(`<html><head><meta charset="utf-8"><title>รายงานการมาโรงเรียน</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet"><style>@page{size:A4;margin:14mm}body{font-family:Prompt,Sarabun,sans-serif;font-size:13px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:3px 6px;text-align:center}td.l,th.l{text-align:left}th{background:#e8eefc}</style></head><body>${$('#rpt').innerHTML}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
+  w.document.close();
+};
+
+/* ---------- ตั้งค่า ---------- */
+function initSet(){
+  const b=S.boot,cy=b.currentYear;
+  $('#tYear').value=$('#tYear').value||cy||(new Date().getFullYear()+543);
+  $('#cSch').value=b.config.school;$('#cAg').value=b.config.agency;
+  $('#yList').innerHTML=b.years.slice().reverse().map(y=>`<div class="yl"><b>ปีการศึกษา ${y.year}</b>${y.terms.map(t=>`<span class="pill">เทอม ${t.term}: ${th(t.open)} – ${th(t.close)}</span>`).join('')}<a class="btn" href="${esc(y.url)}" target="_blank" rel="noopener" style="margin-left:auto;text-decoration:none">เปิด Google Sheet</a></div>`).join('')||'<div class="empty">ยังไม่มีปีการศึกษา – กรอกฟอร์มด้านบนเพื่อเริ่มใช้งาน</div>';
+}
+$('#btnTerm').onclick=async()=>{
+  const year=+$('#tYear').value,term=+$('#tTerm').value,open=$('#tOpen').value,close=$('#tClose').value;
+  if(!year||!open||!close){toast('กรุณากรอกให้ครบ','err');return}
+  const cy=S.boot.currentYear;
+  if(cy&&year>cy&&!confirm(`สร้างปีการศึกษา ${year} ใหม่ใช่หรือไม่?\nระบบจะสร้าง Google Sheet ใหม่ และเลื่อนชั้นนักเรียนทุกคนอัตโนมัติ`))return;
+  S.boot=await api('saveTerm',{year,term,open,close});toast('บันทึกภาคเรียนแล้ว');initSet();
+};
+$('#btnCfg').onclick=async()=>{await api('saveConfig',{school:$('#cSch').value,agency:$('#cAg').value});await refreshBoot();toast('บันทึกแล้ว')};
+
+/* ---------- เริ่มต้น ---------- */
+(async()=>{
+  if(API_URL.startsWith('PASTE')){toast('ยังไม่ได้ใส่ API_URL ใน index.html','err');return}
+  await refreshBoot();go('home');
+})();
 </script>
-<script src="https://accounts.google.com/gsi/client" async onload="initGoogle()"></script>
 </body>
 </html>
