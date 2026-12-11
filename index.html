@@ -231,23 +231,140 @@ td.ok{color:var(--ok)}td.abs{color:var(--abs)}td.late{color:var(--late)}td.lv{co
 }
 
 /* ===== ตารางประวัติ: ตรึงซ้าย-ขวา เลื่อนเฉพาะวันที่ ===== */
-#hT{--w1:40px;--w2:160px;--w3:52px;--wn:44px;--wp:56px;--wd:34px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(var(--w1) + var(--w2) + var(--w3) + var(--wn)*5 + var(--wp) + var(--wd)*var(--n,0))}
+#hT{--w1:40px;--w2:160px;--wn:44px;--wp:56px;--wd:34px;table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:calc(var(--w1) + var(--w2) + var(--wn)*5 + var(--wp) + var(--wd)*var(--n,0))}
 #hT th,#hT td{overflow:hidden;padding-left:2px;padding-right:2px;background:var(--card);border-bottom:1px solid var(--line)}
-#hT col.c1{width:var(--w1)}#hT col.c2{width:var(--w2)}#hT col.c3{width:var(--w3)}#hT col.cn{width:var(--wn)}#hT col.cp{width:var(--wp)}
+#hT col.c1{width:var(--w1)}#hT col.c2{width:var(--w2)}#hT col.cn{width:var(--wn)}#hT col.cp{width:var(--wp)}
 #hT .f{position:sticky;z-index:1}
 #hT thead .f{z-index:3}
-#hT .l1{left:0}#hT .l2{left:var(--w1);padding-left:6px}#hT .l3{left:calc(var(--w1) + var(--w2))}
+#hT .l1{left:0}#hT .l2{left:var(--w1);padding-left:6px}
 #hT .r1{right:calc(var(--wp) + var(--wn)*4)}
 #hT .r2{right:calc(var(--wp) + var(--wn)*3)}#hT .r3{right:calc(var(--wp) + var(--wn)*2)}#hT .r4{right:calc(var(--wp) + var(--wn))}#hT .r5{right:var(--wp)}#hT .r6{right:0}
 #hT .l2{text-overflow:ellipsis}
 #hT .empty{padding:28px 16px}
 @media(max-width:640px){
   #p-hist{margin:0 -8px}
-  #hT{--w1:22px;--w2:84px;--w3:28px;--wn:23px;--wp:30px;--wd:27px}
+  #hT{--w1:22px;--w2:84px;--wn:23px;--wp:30px;--wd:27px}
   #hT th,#hT td{padding-left:1px;padding-right:1px;font-size:12px}
   #hT .l2{padding-left:4px;}
   #p-hist .tall{max-height:calc(100dvh - 300px - env(safe-area-inset-bottom,0px))}
 }
+
+/* ===== ปรับปรุง: มือถือไม่ล้นจอ / ความเสถียร ===== */
+html,body{max-width:100%;overflow-x:hidden}
+main,.page,.card,.tools label{min-width:0}
+.tools select{flex:1;min-width:0}
+.tw{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mf{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.ckbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--light);flex-shrink:0}
+.ckbar b{color:var(--text)}.ckbar .btn{margin-left:auto}
+@media(max-width:640px){
+  input,select{font-size:16px}
+  .modal{padding:0;align-items:flex-end}
+  .mb{width:100%;max-height:94dvh;border-radius:16px 16px 0 0;border-bottom:0}
+  .mh,.mbody,.mf,.chips,.ckbar{padding-left:14px;padding-right:14px}
+  .mf .btn.pri{flex:1}
+  .vh .tools label{flex:1 1 150px}
+  .sync span{min-width:0}
+  .stat{padding:12px}
+}
+/* การ์ดสถิติหน้าหลักบนมือถือ: 6 ใบ จัด 2 คอลัมน์ x 3 แถว ไม่เหลือใบโดดเดี่ยว */
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .stat:first-child{grid-column:auto}
+  .stat{padding:10px 12px;gap:9px}
+  .stat>div{min-width:0}
+  .stat i{width:32px;height:32px;font-size:16px;border-radius:9px}
+  .stat small{font-size:11.5px;line-height:1.25}
+  .stat b{font-size:20px}
+  .stat em{font-size:11.5px;margin-left:4px}
+  .sum-card th,.sum-card td{padding:8px 3px;font-size:13px}
+  .sum-card th:first-child,.sum-card td:first-child{padding-left:12px}
+  .sum-card .st{padding:1px 8px;font-size:12px}
+  .ch{padding:10px 12px}
+}
+@media(max-width:360px){.stat i{display:none}}
+
+/* ===== ธีมใหม่: คราม-อินดิโก + ทองหนึ่งจุด (น้อยแต่มาก) ===== */
+:root{
+  --primary:#4338ca;--primary-dark:#3730a3;--primary-soft:rgba(67,56,202,.09);
+  --text:#16142b;--light:#4a4868;--muted:#85829f;--bg:#f4f3fa;--input:#eeedf7;
+  --line:rgba(30,27,75,.08);--line2:rgba(30,27,75,.15);
+  --ok:#0b8a5f;--ok-bg:rgba(11,138,95,.1);--abs:#d4304a;--abs-bg:rgba(212,48,74,.1);
+  --late:#b86a00;--late-bg:rgba(184,106,0,.11);--lv:#0e7490;--lv-bg:rgba(14,116,144,.1);
+  --sick:#c026a3;--sick-bg:rgba(192,38,163,.09);
+  --shadow:0 1px 2px rgba(30,27,75,.05),0 10px 26px -14px rgba(30,27,75,.22);--shadow-md:0 18px 48px -16px rgba(30,27,75,.4);
+  --radius:16px;--gold:#f5b83d;--hd1:#241a6b;--hd2:#4338ca;
+}
+body.dark-mode{
+  --primary:#8b83ff;--primary-dark:#5b50e6;--primary-soft:rgba(139,131,255,.15);
+  --bg:#0c0b1c;--card:#15142a;--input:#1f1e39;--top:#15142a;--text:#ecebf7;--light:#aaa8c7;--muted:#77759a;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);
+  --late:#f2b24a;--late-bg:rgba(242,178,74,.13);--hd1:#120d45;--hd2:#2b2290;
+}
+::selection{background:rgba(245,184,61,.4)}
+body{background:radial-gradient(900px 320px at 50% -120px,rgba(67,56,202,.09),transparent),var(--bg)}
+body.dark-mode{background:radial-gradient(900px 320px at 50% -120px,rgba(139,131,255,.12),transparent),var(--bg)}
+.topbar{background:linear-gradient(90deg,var(--hd1),var(--hd2));color:#fff;border-bottom:0;box-shadow:0 2px 0 var(--gold),0 12px 28px -14px rgba(30,27,75,.6)}
+body::before{background:linear-gradient(90deg,var(--hd1),var(--hd2))}
+.brand{color:#fff}.logo{border:2px solid rgba(255,255,255,.75)}
+.topbar .bi{background:rgba(255,255,255,.14);color:#fff}
+.topbar .bi.on{background:var(--gold);color:#241a6b}
+input[type=date]#dateIn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;color-scheme:dark}
+input[type=date]#dateIn:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,184,61,.3)}
+@media(min-width:1025px){
+  .nav button{color:rgba(255,255,255,.72)}.nav button.on{color:#fff}
+  .nav button.on::after{background:var(--gold);height:3px}
+  @media(hover:hover){.nav button:hover{color:#fff}}
+}
+.vh h1{font-size:22px}
+.card{border-radius:var(--radius)}
+.stat i{width:40px;height:40px;border-radius:12px}
+.stat b{font-size:26px;letter-spacing:-.01em}
+.stat.c-all{background:linear-gradient(135deg,var(--hd1),var(--hd2));border-color:transparent;color:#fff}
+.stat.c-all small,.stat.c-all em{color:rgba(255,255,255,.78)}
+.stat.c-all i{background:rgba(255,255,255,.16);color:var(--gold)}
+th{background:var(--card);color:var(--muted);font-weight:600}
+.sum-row{background:var(--primary-soft)!important}
+.gender-row td{background:transparent}
+@media(hover:hover){tr.clk:hover{background:var(--primary-soft)}}
+.btn{border-radius:11px}
+.btn.pri{background:linear-gradient(135deg,var(--primary-dark),#5b50e6);box-shadow:0 8px 18px -10px rgba(67,56,202,.8)}
+.chip.on{background:linear-gradient(135deg,var(--primary-dark),#5b50e6);box-shadow:0 8px 16px -10px rgba(67,56,202,.9)}
+.sg{border-radius:10px}.sg.on{box-shadow:inset 0 0 0 1px var(--c)}
+.st{font-weight:600}
+.modal{background:rgba(18,13,69,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mb{border-radius:20px}
+@media(max-width:640px){.mb{border-radius:22px 22px 0 0}}
+#toast{background:#241a6b;border-radius:12px}#toast.err{background:#d4304a}
+#busy{background:linear-gradient(90deg,var(--gold),#5b50e6)}
+#rpt th{background:#ecebfb}
+.sync{border-radius:14px}
+
+/* ===== หน้าเช็คชื่อ: ออกแบบใหม่ (แถวเดียวต่อคน ปุ่มสถานะกะทัดรัด) ===== */
+#mCheck .mb{width:min(640px,100%)}
+#mCheck .mh h3{font-size:17px}
+#mCheck .chips{padding-top:10px;padding-bottom:8px}
+.ckbar{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:6px 14px 10px;font-size:13px}
+.ckbar .btn{margin-left:0}
+.cb-t b{font-size:18px;color:var(--text)}.cb-t span{margin-left:8px;color:var(--muted)}.cb-t em{font-style:normal;color:var(--late);font-weight:600}
+.cb-p{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.cb-p .st{font-size:12.5px;padding:2px 10px}
+#mCheck .mbody{padding:2px 14px 8px}
+#ckList .srow{flex-wrap:nowrap;align-items:center;gap:8px;padding:8px;margin:0 -8px;border-bottom:1px solid var(--line);border-radius:12px;transition:background .15s}
+#ckList .srow:last-child{border-bottom:0}
+#ckList .srow[data-s="ข"]{background:var(--abs-bg)}#ckList .srow[data-s="ส"]{background:var(--late-bg)}
+#ckList .srow[data-s="ล"]{background:var(--lv-bg)}#ckList .srow[data-s="ป"]{background:var(--sick-bg)}
+#ckList .no{width:20px;font-size:12px;text-align:center;color:var(--muted)}
+#ckList .nm{flex:1;min-width:0;font-size:14.5px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+#ckList .nm small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+#ckList .seg{width:auto;padding:0;gap:3px;flex:none}
+#ckList .sg{width:38px;height:46px;min-width:0;min-height:0;flex:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:11px;background:var(--card)}
+#ckList .sg b{font-size:15px;line-height:1.1}
+#ckList .sg i{font-style:normal;font-size:9.5px;font-weight:600;opacity:.85}
+#ckList .sg.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 12px -7px var(--c)}
+body.dark-mode #ckList .sg.on{color:#0c0b1c}
+#mCheck .mf{background:var(--card)}#mCheck .mf .btn{flex:1;min-height:48px;font-size:16px;border-radius:13px}
+@media(min-width:641px){#ckList .sg{width:46px;height:50px}#ckList .sg i{font-size:10.5px}#ckList .srow{padding:9px 10px}}
 </style>
 </head>
 <body>
@@ -311,6 +428,7 @@ try{const t=localStorage.getItem('attTheme');if(t==='dark')document.body.classLi
   <div class="vh"><h1>ประวัติการมาเรียน</h1><div class="tools"><label>ปีการศึกษา <select id="hY"></select></label><label>เดือน <select id="hM"></select></label></div></div>
   <div class="tabs" id="hC" role="tablist" aria-label="เลือกระดับชั้น"></div>
   <div class="card"><div class="tw tall"><table class="grid" id="hT"></table></div></div>
+  <p class="hint" id="hHint" hidden></p>
 </section>
 
 <section class="page" id="p-stu">
@@ -334,6 +452,7 @@ try{const t=localStorage.getItem('attTheme');if(t==='dark')document.body.classLi
       <label>วันปิดเทอม<input type="date" id="tClose"></label>
     </div>
     <button class="btn pri" id="btnTerm">บันทึกภาคเรียน</button>
+    <p class="hint" id="termNote" style="color:var(--ok);font-weight:600"></p>
     <p class="hint">ปีการศึกษาใหม่: ใส่ปีถัดไป เลือกเทอม 1 กรอกวันเปิด-ปิด ระบบจะสร้าง Google Sheet ใหม่ และเลื่อนชั้นนักเรียนให้อัตโนมัติ</p>
   </div>
   <div class="card pad"><h3>ปีการศึกษาที่มีในระบบ</h3><div id="yList"></div></div>
@@ -345,6 +464,7 @@ try{const t=localStorage.getItem('attTheme');if(t==='dark')document.body.classLi
 <div class="modal" id="mCheck" role="dialog" aria-modal="true"><div class="mb">
   <div class="mh"><h3>เช็คชื่อ <span id="ckDate"></span></h3><button class="bi" data-close aria-label="ปิด"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div class="chips" id="ckCls"></div>
+  <div class="ckbar" id="ckBar"></div>
   <div class="mbody" id="ckList"></div>
   <div class="mf"><button class="btn pri" id="ckSave">บันทึก</button></div>
 </div></div>
@@ -561,10 +681,14 @@ $('#navCheck').onclick=async()=>{
 function openCheck(cls){
   const d=S.day;if(!d||!d.open||d.future)return;
   const list=dayList(),classes=[...new Set(list.map(x=>x.cls))].sort(clsCmp);
-  ck={date:d.date,list,classes,cls:cls||classes.find(c=>list.some(x=>x.cls===c&&!x.s))||classes[0],dirty:new Set()};
-  /* preset ม สำหรับทุกคนที่ยังไม่มีสถานะ */
-  ck.list.forEach(x=>{if(!x.s){x.s='ม';ck.dirty.add(String(x.id))}});
+  ck={date:d.date,list,classes,cls:cls||classes.find(c=>list.some(x=>x.cls===c&&!x.s))||classes[0],dirty:new Set(),touched:new Set(),seen:new Set()};
+  presetCls(ck.cls);
   $('#ckDate').textContent=th(d.date);openM('#mCheck');renderCheck();$('#ckList').scrollTop=0;
+}
+/* ตั้ง "มา" ล่วงหน้าเฉพาะชั้นที่กำลังเปิดดูเท่านั้น (แก้บั๊กบันทึกทุกชั้น) */
+function presetCls(c){
+  if(!c||ck.seen.has(c))return;ck.seen.add(c);
+  ck.list.forEach(x=>{if(x.cls===c&&!x.s){x.s='ม';ck.dirty.add(String(x.id))}});
 }
 function mergeDraft(){
   if(!ck||!$('#mCheck').classList.contains('show')||ck.date!==S.day.date||!S.day.open)return;
@@ -572,22 +696,32 @@ function mergeDraft(){
   ck.list=dayList().map(x=>ck.dirty.has(String(x.id))?mine.get(String(x.id)):x);
   ck.classes=[...new Set(ck.list.map(x=>x.cls))].sort(clsCmp);renderCheck();
 }
+const nmH=n=>{const m=String(n).trim().match(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|น\.ส\.|นาย|นาง)\s*(.*)$/);return m&&m[2]?`<small>${esc(m[1])}</small>${esc(m[2])}`:esc(n)};
 function renderCheck(){
   const sc=$('#ckCls').scrollLeft;
   $('#ckCls').innerHTML=ck.classes.map(c=>`<button class="chip ${c===ck.cls?'on':''} ${ck.list.every(x=>x.cls!==c||x.s)?'done':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('#ckCls').scrollLeft=sc;
-  $('#ckList').innerHTML=ck.list.filter(x=>x.cls===ck.cls).map((x,i)=>`<div class="srow"><span class="no">${i+1}</span><span class="nm">${esc(x.name)}</span><span class="seg">${Object.keys(ST).map(k=>`<button class="sg ${ST[k][1]} ${x.s===k?'on':''}" aria-pressed="${x.s===k}" data-id="${esc(x.id)}" data-k="${k}">${ST[k][2]}</button>`).join('')}</span></div>`).join('')||'<div class="empty">ไม่มีนักเรียน</div>';
+  $('#ckList').innerHTML=ck.list.filter(x=>x.cls===ck.cls).map((x,i)=>`<div class="srow" data-s="${x.s}"><span class="no">${i+1}</span><span class="nm">${nmH(x.name)}</span><span class="seg">${Object.keys(ST).map(k=>`<button class="sg ${ST[k][1]} ${x.s===k?'on':''}" aria-pressed="${x.s===k}" data-id="${esc(x.id)}" data-k="${k}" title="${ST[k][0]}"><b>${k}</b><i>${ST[k][2]}</i></button>`).join('')}</span></div>`).join('')||'<div class="empty">ไม่มีนักเรียน</div>';
+  const L=ck.list.filter(x=>x.cls===ck.cls),n=k=>L.filter(x=>x.s===k).length,none=L.filter(x=>!x.s).length;
+  $('#ckBar').innerHTML=`<div class="cb-t"><b>${esc(ck.cls)}</b><span>${L.length} คน${none?` · <em>ยังไม่เช็ค ${none}</em>`:''}</span></div><div class="cb-p">${Object.keys(ST).map(k=>`<span class="st ${ST[k][1]}">${ST[k][2]} ${n(k)}</span>`).join('')}</div>`;
+  $('#ckSave').textContent='บันทึกชั้น '+ck.cls+' · '+L.length+' คน';
 }
-$('#ckCls').onclick=e=>{const b=e.target.closest('.chip');if(b){ck.cls=b.dataset.c;renderCheck();$('#ckList').scrollTop=0}};
+$('#mCheck [data-close]').onclick=()=>{if(ck&&ck.touched.size&&!confirm('มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการปิดโดยไม่บันทึกหรือไม่?'))return;closeM('#mCheck')};
+$('#ckCls').onclick=e=>{const b=e.target.closest('.chip');if(b){ck.cls=b.dataset.c;presetCls(ck.cls);renderCheck();$('#ckList').scrollTop=0}};
 $('#ckList').onclick=e=>{
   const b=e.target.closest('.sg');if(!b)return;
-  const x=ck.list.find(z=>String(z.id)===b.dataset.id);x.s=x.s===b.dataset.k?'':b.dataset.k;ck.dirty.add(String(x.id));renderCheck();
+  const x=ck.list.find(z=>String(z.id)===b.dataset.id);x.s=x.s===b.dataset.k?'':b.dataset.k;ck.dirty.add(String(x.id));ck.touched.add(String(x.id));renderCheck();
 };
 $('#ckSave').onclick=()=>{
-  const marks=ck.list.filter(x=>ck.dirty.has(String(x.id)));
-  if(!marks.length){toast('ยังไม่มีการเปลี่ยนแปลง');return}
-  const o=outbox[ck.date]??={};marks.forEach(x=>o[x.id]={id:x.id,s:KEY[x.s]});
-  saveOutbox();closeM('#mCheck');renderHome();flush();
+  const cls=ck.cls,marks=ck.list.filter(x=>x.cls===cls&&ck.dirty.has(String(x.id)));
+  if(!marks.length){toast('ชั้น '+cls+' ยังไม่มีการเปลี่ยนแปลง');return}
+  const o=outbox[ck.date]??={};
+  marks.forEach(x=>{o[x.id]={id:x.id,s:KEY[x.s]};ck.dirty.delete(String(x.id));ck.touched.delete(String(x.id))});
+  saveOutbox();
+  const other=[...new Set(ck.list.filter(x=>ck.touched.has(String(x.id))).map(x=>x.cls))].sort(clsCmp);
+  if(other.length){ck.cls=other[0];presetCls(ck.cls);toast(`บันทึกชั้น ${cls} แล้ว – ชั้น ${other.join(', ')} ยังไม่ได้บันทึก`);renderCheck();$('#ckList').scrollTop=0}
+  else closeM('#mCheck');
+  renderHome();flush();
 };
 
 /* ---------- ส่งข้อมูล ---------- */
@@ -651,14 +785,20 @@ function drawHist(){
   const m=S.month;if(!m)return;
   const f=S.histCls,R=m.rows.filter(r=>r.cls===f),cn={},no={};
   m.rows.forEach(r=>{no[r.id]=cn[r.cls]=(cn[r.cls]||0)+1});
-  if(!m.days.length){$('#hT').innerHTML='<tbody><tr><td class="empty">ไม่มีข้อมูลเดือนนี้</td></tr></tbody>';return}
+  /* ซ่อนคอลัมน์วันที่ผ่านมาแล้วที่ไม่มีการเช็คชื่อเลย (เช่น วันหยุด) เหลือวันนี้และวันที่มีข้อมูล */
+  const T=S.boot.today,all=m.days.map((d,i)=>i).filter(i=>m.days[i]<=T&&(m.days[i]===T||m.rows.some(r=>r.v[i])));
+  const keep=all.slice(-15),hid=all.length-keep.length;
+  $('#hHint').hidden=!hid;$('#hHint').textContent=hid?`แสดง 15 วันล่าสุดของเดือน (ซ่อนวันก่อนหน้า ${hid} วัน) – ดูทั้งเดือนได้ที่เมนูรายงาน`:'';
+  if(!keep.length){$('#hT').innerHTML='<tbody><tr><td class="empty">ไม่มีข้อมูลเดือนนี้</td></tr></tbody>';return}
   /* แสดงเฉพาะชื่อจริง: ตัดคำนำหน้าและนามสกุล */
   const first=n=>String(n).trim().replace(/^(เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นางสาว|น\.ส\.|นาย|นาง)\s*/,'').split(/\s+/)[0];
   const end=(tag,v)=>v.map((x,i)=>`<${tag} class="f r${i+1}">${x}</${tag}>`).join('');
-  $('#hT').style.setProperty('--n',m.days.length);
-  $('#hT').innerHTML='<colgroup><col class="c1"><col class="c2"><col class="c3">'+'<col>'.repeat(m.days.length)+'<col class="cn">'.repeat(5)+'<col class="cp"></colgroup>'+
-   '<thead><tr><th class="f l1">ที่</th><th class="l f l2">ชื่อ</th><th class="f l3">ชั้น</th>'+m.days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+end('th',['มา','สาย','ขาด','ลา','ป่วย','%'])+'</tr></thead><tbody>'+
-   R.map(r=>{const c=cnt(r);return `<tr><td class="f l1">${no[r.id]}</td><td class="l f l2">${esc(first(r.name))}</td><td class="f l3">${esc(r.cls)}</td>${r.v.map(x=>`<td class="${ST[x]?ST[x][1]:''}">${esc(x)}</td>`).join('')}${end('td',[c['ม'],c['ส'],c['ข'],c['ล'],c['ป'],rate(c).replace('.0','')])}</tr>`}).join('')+'</tbody>';
+  $('#hT').style.setProperty('--n',keep.length);
+  $('#hT').innerHTML='<colgroup><col class="c1"><col class="c2">'+'<col>'.repeat(keep.length)+'<col class="cn">'.repeat(5)+'<col class="cp"></colgroup>'+
+   '<thead><tr><th class="f l1">ที่</th><th class="l f l2">ชื่อ</th>'+keep.map(i=>`<th>${+m.days[i].slice(8)}</th>`).join('')+end('th',['มา','สาย','ขาด','ลา','ป่วย','%'])+'</tr></thead><tbody>'+
+   R.map(r=>{const c=cnt(r);return `<tr><td class="f l1">${no[r.id]}</td><td class="l f l2">${esc(first(r.name))}</td>${keep.map(i=>r.v[i]).map(x=>`<td class="${ST[x]?ST[x][1]:''}">${esc(x)}</td>`).join('')}${end('td',[c['ม'],c['ส'],c['ข'],c['ล'],c['ป'],rate(c).replace('.0','')])}</tr>`}).join('')+'</tbody>';
+  /* เลื่อนไปที่วันที่ล่าสุดอัตโนมัติ */
+  const w=$('#hT').closest('.tw'),go=()=>{w.scrollLeft=w.scrollWidth};go();requestAnimationFrame(go);
 }
 
 /* ---------- รายชื่อนักเรียน ---------- */
@@ -742,19 +882,32 @@ $('#btnPdf').onclick=()=>{
 function initSet(){
   const b=S.boot,cy=b.currentYear;
   $('#tYear').value=$('#tYear').value||cy||(new Date().getFullYear()+543);
-  $('#cSch').value=b.config.school;$('#cAg').value=b.config.agency;
+  $('#cSch').value=b.config.school;$('#cAg').value=b.config.agency;fillTerm();
   $('#yList').innerHTML=b.years.slice().reverse().map(y=>`<div class="yl"><b>ปีการศึกษา ${y.year}</b>${y.terms.map(t=>`<span class="st all">เทอม ${t.term}: ${th(t.open)} – ${th(t.close)}</span>`).join('')}<a class="btn sm" href="${esc(y.url)}" target="_blank" rel="noopener">เปิด Google Sheet</a></div>`).join('')||'<div class="empty">ยังไม่มีปีการศึกษา – กรอกฟอร์มด้านบนเพื่อเริ่มใช้งาน</div>';
 }
+/* แสดงวันเปิด-ปิดเทอมที่ลงทะเบียนไว้แล้วค้างไว้ในฟอร์ม กันกรอกซ้ำ */
+function fillTerm(){
+  const y=+$('#tYear').value,t=+$('#tTerm').value,yr=S.boot?.years.find(a=>a.year===y),tm=yr?.terms.find(a=>a.term===t);
+  $('#tOpen').value=tm?tm.open:'';$('#tClose').value=tm?tm.close:'';
+  $('#btnTerm').textContent=tm?'แก้ไขวันที่ภาคเรียน':'บันทึกภาคเรียน';
+  $('#termNote').textContent=tm?`✓ ภาคเรียนที่ ${t} ปีการศึกษา ${y} ลงทะเบียนแล้ว – วันที่ด้านบนคือค่าที่บันทึกไว้`:'';
+}
+$('#tYear').oninput=fillTerm;$('#tTerm').onchange=fillTerm;
 $('#btnTerm').onclick=()=>{
   const year=+$('#tYear').value,term=+$('#tTerm').value,open=$('#tOpen').value,close=$('#tClose').value;
   if(!year||!open||!close){toast('กรุณากรอกให้ครบ','err');return}
+  const old=S.boot?.years.find(a=>a.year===year)?.terms.find(a=>a.term===term);
+  if(old){
+    if(old.open===open&&old.close===close){toast('วันที่ตรงกับที่ลงทะเบียนไว้แล้ว ไม่มีการเปลี่ยนแปลง');return}
+    if(!confirm(`ภาคเรียนที่ ${term} ปี ${year} ลงทะเบียนไว้แล้ว\nเดิม: ${th(old.open)} – ${th(old.close)}\nใหม่: ${th(open)} – ${th(close)}\nต้องการแก้ไขวันที่ใช่หรือไม่?`))return;
+  }
   if(sending||Object.keys(outbox).length){toast('มีรายการเช็คชื่อที่ยังไม่ได้บันทึก กรุณาจัดการก่อน','err');return}
   const cy=S.boot?.currentYear;
   if(cy&&year>cy&&!confirm(`สร้างปีการศึกษา ${year} ใหม่ใช่หรือไม่?\nระบบจะสร้าง Google Sheet ใหม่ และเลื่อนชั้นนักเรียนทุกคนอัตโนมัติ`))return;
   lock($('#btnTerm'),async()=>{
     const b=await api('saveTerm',{year,term,open,close},180000);
     dropData();put('boot',b);applyBoot(b);toast('บันทึกภาคเรียนแล้ว');initSet();
-  });
+  }).then(fillTerm);
 };
 $('#btnCfg').onclick=()=>lock($('#btnCfg'),async()=>{
   await api('saveConfig',{school:$('#cSch').value,agency:$('#cAg').value},90000);stale();await refreshBoot();toast('บันทึกแล้ว');
