@@ -365,6 +365,32 @@ th{background:var(--card);color:var(--muted);font-weight:600}
 body.dark-mode #ckList .sg.on{color:#0c0b1c}
 #mCheck .mf{background:var(--card)}#mCheck .mf .btn{flex:1;min-height:48px;font-size:16px;border-radius:13px}
 @media(min-width:641px){#ckList .sg{width:46px;height:50px}#ckList .sg i{font-size:10.5px}#ckList .srow{padding:9px 10px}}
+
+/* ===== มือถือ: ทุกอย่างอยู่ในจอ ไม่ล้น ไม่ขาด ===== */
+#hT td:not(.f),#hT th:not(.f){scroll-snap-align:start}
+@media(max-width:640px){
+  /* ชิปเลือกชั้น: พอดีจอ ถ้าไม่พอจึงขึ้นบรรทัดใหม่ (ไม่ต้องเลื่อนข้าง) */
+  .tabs,#ckCls{flex-wrap:wrap;overflow:visible;gap:6px}
+  .tabs .chip,#ckCls .chip{padding:3px 11px;min-height:34px;font-size:13.5px}
+  /* หน้าเช็คชื่อ: ให้พื้นที่ชื่อมากขึ้น */
+  #mCheck .mbody{padding:2px 12px 8px}
+  #ckList .srow{gap:6px;padding:8px 6px;margin:0 -6px}
+  #ckList .no{width:16px}
+  #ckList .seg{gap:2px}
+  #ckList .sg{width:34px;height:44px;border-radius:10px}
+  #ckList .sg b{font-size:14px}#ckList .sg i{font-size:9px}
+  /* ตารางประวัติ: ลดคอลัมน์ตรึงให้เห็นวันที่มากขึ้น */
+  #hT{--w1:18px;--w2:74px;--wn:22px;--wp:28px;--wd:26px}
+  #hT th{font-size:11px}
+  /* รายชื่อนักเรียน */
+  #sQ{flex:1 1 100%;width:100%}
+  /* รายงาน: ตารางพอดีจอ */
+  #rpt{padding:12px 6px}
+  #rpt table{width:100%}
+  #rpt th,#rpt td{padding:4px 2px;font-size:11.5px;line-height:1.3;white-space:normal}
+  #rpt td.l,#rpt th.l{padding-left:5px}
+  #rpt h2{font-size:17px}#rpt h3{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -797,9 +823,16 @@ function drawHist(){
   $('#hT').innerHTML='<colgroup><col class="c1"><col class="c2">'+'<col>'.repeat(keep.length)+'<col class="cn">'.repeat(5)+'<col class="cp"></colgroup>'+
    '<thead><tr><th class="f l1">ที่</th><th class="l f l2">ชื่อ</th>'+keep.map(i=>`<th>${+m.days[i].slice(8)}</th>`).join('')+end('th',['มา','สาย','ขาด','ลา','ป่วย','%'])+'</tr></thead><tbody>'+
    R.map(r=>{const c=cnt(r);return `<tr><td class="f l1">${no[r.id]}</td><td class="l f l2">${esc(first(r.name))}</td>${keep.map(i=>r.v[i]).map(x=>`<td class="${ST[x]?ST[x][1]:''}">${esc(x)}</td>`).join('')}${end('td',[c['ม'],c['ส'],c['ข'],c['ล'],c['ป'],rate(c).replace('.0','')])}</tr>`}).join('')+'</tbody>';
+  /* ปรับความกว้างช่องวันที่ให้พอดีจำนวนเต็มในพื้นที่ที่มองเห็น (ไม่มีคอลัมน์ถูกตัดครึ่ง) */
+  const tb=$('#hT'),w=tb.closest('.tw');tb.style.removeProperty('--wd');
+  const st=getComputedStyle(tb),v=k=>parseFloat(st.getPropertyValue(k))||0;
+  const pl=v('--w1')+v('--w2'),pr=v('--wn')*5+v('--wp'),base=v('--wd'),M=w.clientWidth-pl-pr;
+  if(base>0&&M>base&&keep.length*base>M){tb.style.setProperty('--wd',(M/Math.floor(M/base))+'px')}
+  w.style.scrollSnapType='x proximity';w.style.scrollPaddingLeft=pl+'px';w.style.scrollPaddingRight=pr+'px';
   /* เลื่อนไปที่วันที่ล่าสุดอัตโนมัติ */
-  const w=$('#hT').closest('.tw'),go=()=>{w.scrollLeft=w.scrollWidth};go();requestAnimationFrame(go);
+  const go=()=>{w.scrollLeft=w.scrollWidth};go();requestAnimationFrame(go);
 }
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S.page==='hist'&&S.month)drawHist()},200)});
 
 /* ---------- รายชื่อนักเรียน ---------- */
 $('#sY').onchange=()=>loadStudents();$('#sQ').oninput=()=>renderStudents();
